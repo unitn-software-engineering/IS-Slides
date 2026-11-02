@@ -774,7 +774,7 @@ Riferimenti: RF.., UC.. · Stima: .. SP · Dipende da: ..
 # US-02 – Login operatore                       (Issue #2 · milestone Sprint 1)
 Come operatore, voglio autenticarmi,
 in modo da accedere alle funzioni di gestione.
-Riferimenti: RF1, RNF1 · Stima: 3 SP · Dipende da: –
+Riferimenti: RF1 · Stima: 3 SP · Dipende da: –
 
 ## Criteri di accettazione
 - [ ] AC-US02-01 Con credenziali valide l'operatore accede.
@@ -1052,8 +1052,11 @@ La Lezione 1 chiude lo **sprint 1**; lo **sprint 2**, con lo stesso processo, ag
 | 1 | US-02 Login operatore | `tokenChecker` (JWT), `POST /api/v1/authentications` |
 | 2 | US-03 Registrazione prestito | modello `Booklending`, `POST /api/v1/booklendings` |
 
-La Lezione 2 parte da qui: **US-04 – Registrare una restituzione** (RF4, UC-05), che ha bisogno di un prestito e di un operatore autenticato.
+Ora partiamo con **US-04 – Registrare una restituzione** (RF4, UC-05), che ha bisogno di un prestito e di un operatore autenticato.
 
+| Sprint | US | Cosa porta nel repo |
+|---|---|---|
+| 3 | US-04 Registrare una restituzione | modello `Booklending`, `PUT /api/v1/booklendings/{id}` |
 
 ---
 
@@ -1082,6 +1085,42 @@ Ogni artefatto ha un **gate**: lo approvi, lo committi, poi passi al successivo.
 
 ---
 
+<!-- _class: code -->
+<!-- _footer: 'Fonte: P. Giorgini, Ingegneria del Software 2026, lez. 6 pp.5, 7, 55 e lez. 8 pp.22-23' -->
+
+## 📄 0. D1 EasyLib – estratto per il prompt
+
+```markdown
+# D1 EasyLib — estratto
+
+## Attori
+- Utente biblioteca (studente registrato)
+- Operatore biblioteca (personale della biblioteca)
+
+## Requisiti funzionali
+- RF1 Accesso al sistema: autenticazione di studenti e operatori;
+      permessi di accesso alle funzionalità in base al ruolo.
+- RF2 Registrazione e gestione del profilo utente
+- RF3 Consultazione del catalogo: utenti e operatori cercano i libri per
+      titolo, autore, casa editrice e ISBN; si vede la disponibilità delle copie.
+- RF4 Gestione dei prestiti (operatori): registra utente, libro, data di inizio
+      e data prevista di restituzione e aggiorna la disponibilità del libro.
+      La restituzione aggiorna la disponibilità e mantiene lo storico dei prestiti conclusi.
+- RF5 Consultazione dei prestiti · RF6 Proroghe · RF7 Consultazione delle biblioteche
+
+## Requisiti non funzionali
+- RNF2 Performance: 95% delle richieste entro 2 s con almeno 100 utenti simultanei
+
+## Use Case
+- UC-03 Ricercare libri (RF3)
+- UC-04 Registrare un prestito (RF4, Operatore): «include» verifica utente,
+        disponibilità del libro, limite dei prestiti attivi
+- UC-05 Registrare una restituzione (RF4, Operatore): «include» verifica dati
+        prestito; «extend» Gestire penalità [restituzione in ritardo]
+```
+
+---
+
 <!-- _class: small -->
 
 # 📥 0. Portare il contesto nel repo
@@ -1096,7 +1135,8 @@ Un agente legge **i file del repo**, non il PDF né le Issue. Il primo passo del
 | Sprint Planning: task | `specs/<epic>/<us>/plan.md` |
 
 ```
-Leggi il D1 (docs/D1.pdf) e le Issue aperte (gh issue list, gh issue view).
+Questo è l'estratto del D1: <incolla l'estratto della slide precedente>
+Leggi anche le Issue aperte (gh issue list, gh issue view).
 Genera docs/requirements.md con attori, RF, RNF, UC e l'indice del backlog,
 citando per ogni US il numero della Issue. Non inventare requisiti.
 ```
@@ -1116,14 +1156,13 @@ citando per ogni US il numero della Issue. Non inventare requisiti.
 - Operatore biblioteca (personale): registra prestiti e restituzioni
 
 ## Requisiti funzionali
-- RF1 Accesso al sistema
+- RF1 Accesso al sistema: autenticazione e permessi in base al ruolo
 - RF3 Consultazione del catalogo: ricerca per titolo, autore, casa editrice, ISBN
 - RF4 Gestione dei prestiti: registrazione di prestiti e restituzioni,
       aggiornando la disponibilità e mantenendo lo storico dei prestiti conclusi
 
 ## Requisiti non funzionali
-- RNF1 Sicurezza: le operazioni sui prestiti richiedono un token JWT valido
-       e sono riservate agli operatori; il catalogo è consultabile da tutti.
+- RNF2 Performance: 95% delle richieste entro 2 s con almeno 100 utenti simultanei
 
 ## Use Case
 | ID    | Use Case                       | Attore principale    | RF  |
@@ -1137,6 +1176,8 @@ Il D1 resta la fonte; `requirements.md` ne è l'estratto **per l'agente**, versi
 
 ---
 
+<!-- _class: small -->
+
 # 🧠 Contesto persistente: AGENTS.md
 
 Poi fagli generare `AGENTS.md` a partire da `README.md` e `docs/requirements.md` (e, se esistono, `docs/architecture.md` e `oas3.yaml`).
@@ -1145,16 +1186,7 @@ Poi fagli generare `AGENTS.md` a partire da `README.md` e `docs/requirements.md`
 - Il giorno dopo non deve ricostruire tutto dal codice
 - Va **rivisto** da te prima del commit
 
-```
-git commit -m "docs: add AGENTS.md"
-```
-
----
-
-<!-- _class: small -->
-
-# AGENTS.md – prompt
-
+Prompt (l'ultima riga **vincola** l'agente a non inventare.):
 ```
 Leggi README.md e docs/requirements.md.
 Genera AGENTS.md come file di contesto per le future sessioni OpenCode.
@@ -1163,7 +1195,9 @@ requisiti e artefatti, come citare gli identificatori (RF, UC, US, AC).
 Non inventare dettagli architetturali — il codice non esiste ancora.
 ```
 
-Nota l'ultima riga: il prompt **vincola** l'agente a non inventare.
+```
+git commit -m "docs: add AGENTS.md"
+```
 
 ---
 
@@ -1222,30 +1256,24 @@ Vue 3 + Vite (frontend), Jest + Supertest (test).
 
 **Problema** · **Risultato atteso** · **Attori** · **Riferimenti** (RF, UC, US) · **Vincoli** · **Domande aperte**
 
-- **Non lo compili a mano**: descrivi l'epic a OpenCode a voce
-- OpenCode **legge `docs/requirements.md`** e fa domande solo su ciò che RF e UC non dicono
-- Rileggilo, correggi ciò che non è vero, imposta lo stato su **approvato**
+1. **Non lo compili a mano**: descrivi l'epic a OpenCode:
 
----
+  ```
+  Voglio completare l'epic Gestione prestiti con la restituzione dei libri
+  (US-04). Leggi docs/requirements.md: RF4, UC-04, UC-05 e il backlog.
 
-<!-- _class: small -->
+  Aiutami a definire l'intent dell'epic. Fai le domande necessarie
+  per chiarire scope, vincoli e comportamento atteso, poi genera
+  specs/gestione-prestiti/intent.md usando il template standard.
+  ```
 
-# intent.md – prompt e dialogo
+2. OpenCode **legge `docs/requirements.md`** e fa domande solo su ciò che RF e UC non dicono
+    - Le penalità per restituzione in ritardo (UC-05 «extend» *Gestire penalità*) rientrano in US-04?
+    - Gli operatori hanno già un ruolo distinto nel sistema, come chiede RF1?
 
-```
-Voglio completare l'epic Gestione prestiti con la restituzione dei libri
-(US-04). Leggi docs/requirements.md: RF4, UC-04, UC-05 e il backlog.
+    Risposta: **penalità fuori scope** (nuova US); **ruoli: non ancora** → resta domanda aperta.
 
-Aiutami a definire l'intent dell'epic. Fai le domande necessarie
-per chiarire scope, vincoli e comportamento atteso, poi genera
-specs/gestione-prestiti/intent.md usando il template standard.
-```
-
-OpenCode chiede:
-1. Le penalità per restituzione in ritardo (UC-05 «extend» *Gestire penalità*) rientrano in US-04?
-2. Gli operatori hanno già un ruolo distinto nel sistema, come chiede RNF1?
-
-Risposta: **penalità fuori scope** (nuova US); **ruoli: non ancora** → resta domanda aperta.
+3. Rileggilo, correggi ciò che non è vero e approva. Poi committa.
 
 ---
 
@@ -1269,16 +1297,18 @@ concluso e resta nello storico; il libro torna disponibile per nuovi prestiti.
 Operatore biblioteca (principale), Utente biblioteca (secondario).
 
 ## Riferimenti
-RF1, RF4, RNF1, UC-04, UC-05, US-02, US-03, US-04.
+RF1, RF4, UC-04, UC-05, US-02, US-03, US-04.
 
 ## Vincoli
 Lo storico dei prestiti conclusi va mantenuto (RF4): nessuna eliminazione.
-L'autenticazione JWT esistente deve essere usata (RNF1).
+L'autenticazione JWT esistente deve essere usata (RF1).
 Penalità per ritardo fuori scope (UC-05 «extend»): nuova US.
 
 ## Domande aperte
 - Gli operatori hanno un ruolo distinto dagli utenti nel sistema?
 ```
+
+Rileggilo, correggi ciò che non è vero e approva. Poi committa: `git commit -m "docs: intent gestione prestiti"`
 
 ---
 
@@ -1309,7 +1339,7 @@ La specifica deve includere:
 # spec.md – endpoint, modello, scenari
 
 ```markdown
-# Spec: US-04 Registrare una restituzione  (RF4, UC-05, RNF1)
+# Spec: US-04 Registrare una restituzione  (RF1, RF4, UC-05)
 
 ## Endpoint
 PATCH /api/v1/booklendings/:id   body: { "status": "returned" }
@@ -1335,22 +1365,17 @@ Il documento non viene eliminato (storico, RF4).
 
 ---
 
-<!-- _class: small -->
-
 # spec.md – ⚠ Aree di concern
 
 ```markdown
-1. Autorizzazione: AC-US04-05 richiede un *operatore* autenticato, ma
-   tokenChecker verifica solo l'autenticazione. Chiunque abbia un token
-   valido (anche un utente biblioteca) può registrare una restituzione.
-   Decisione richiesta prima dell'implementazione.
-2. Penalità: UC-05 prevede «extend» Gestire penalità per restituzioni
-   in ritardo. L'intent lo esclude, ma `return_date` sarà il dato di partenza.
+1. Autorizzazione: AC-US04-05 richiede un operatore, ma tokenChecker
+   verifica solo il token. Anche un utente non operatore può registrare
+   una restituzione. Decisione richiesta prima dell'implementazione.
 ```
 
-- Il concern #1 **contraddice un AC e RNF1**
-- Il PO lo porta allo stakeholder (il docente) **prima** di procedere
-- Decisione: per ora solo autenticazione (401); il ruolo operatore diventa una nuova US su RF1 → annotato nell'intent, AC-US04-05 **verificato solo in parte**
+- Requisito (RF1: permessi in base al ruolo) e codice esistente **non coincidono**
+- Il PO porta la questione allo stakeholder **prima** di procedere
+- Decisione: per ora basta il token (401); il ruolo operatore diventa una **nuova US**
 
 > L'agente **segnala**, la decisione resta **umana**.
 
