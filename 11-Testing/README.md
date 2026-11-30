@@ -134,31 +134,6 @@ test('GET / should return 200', () => {
 
 ---
 
-## Configuring Jest
-
-Simple preloading *dotenv*: in `test` *script* within `package.json` and run with `npm test`
-
-```json
-                                                                      // package.json
-"dev": "node -r dotenv/config index.js",      // dotenv preloaded
-"test": "jest --setupFiles dotenv/config"     // dotenv preloaded
-```
-
-Or, configuration file `jest.config.js` https://jestjs.io/docs/en/configuration.html
-```javascript
-                                                                        // jest.config.js
-module.exports = {
-  setupFiles: ["<rootDir>/.jest/setEnvVars.js"],
-  verbose: true
-```
-
-```javascript
-                                                                        // .jest/setEnvVars.js
-require("dotenv").config()
-```
-
----
-
 ## Testing *token-authenticated* APIs &  *db connection* with supertest
 
 ```javascript
@@ -183,6 +158,33 @@ describe('POST /api/v1/booklendings', () => {
 ```
 
 **TODO**: Create a mongodb-based `app.js` and *setup connection* when `supertest`!
+
+---
+
+### Configuring Env Variables for Jest
+
+Simple preloading *dotenv*: in `test` *script* within `package.json` and run with `npm test`
+
+```json
+"dev": "node -r dotenv/config index.js",      // dotenv preloaded
+"test": "jest --setupFiles dotenv/config"     // dotenv preloaded
+```
+
+Or, configuration file `jest.config.js` https://jestjs.io/docs/en/configuration.html
+```javascript
+module.exports = {.                                      // jest.config.js
+  setupFiles: ["<rootDir>/.jest/setEnvVars.js"],
+  verbose: true
+```
+
+```javascript
+require("dotenv").config()                                              // .jest/setEnvVars.js
+```
+
+### Run test in sequence https://jestjs.io/docs/cli#--runinband
+```json
+"test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",                                
+````
 
 ---
 

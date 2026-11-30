@@ -29,6 +29,10 @@ Software Engineering - Lab
   - Authentication endpoint APIs
   - Authorization middlewares
 
+- Login with Google (OpenID Connect)
+  - Google Identity Services in the frontend
+  - Verifying the Google ID token in the backend
+
 ---
 
 # Interactions with REST APIs are stateless!
@@ -221,32 +225,224 @@ const tokenChecker = function(req, res, next) {
 
 ---
 
-# Questions?
+# **Login with Google**
 
-marco.robol@unitn.it
+Software Engineering - Lab
+
+#### Marco Robol - marco.robol@unitn.it
 
 ---
 
-# Google Authentication
+# Login with Google
 
-https://developers.google.com/identity/gsi/web/guides/overview?hl=it
+Instead of storing passwords, EasyLib can **delegate authentication** to Google.
+
+- **OAuth 2.0** - a protocol for **authorization**: an app gets access to a user's resources
+- **OpenID Connect (OIDC)** - an identity layer on top of OAuth 2.0 for **authentication**: the app gets an **ID token** that says *who* the user is
+- **Google Identity Services (GIS)** - Google's JavaScript library that shows the *Sign in with Google* button and returns the ID token
+
+The **ID token** is a **JWT signed by Google**: the backend checks Google's signature, then signs **its own** EasyLib token as before.
+
+> https://developers.google.com/identity/gsi/web/guides/overview
+> https://developers.google.com/identity/openid-connect/openid-connect
+
+---
+
+# The flow
+
+```
+ Browser (frontend)            Google                  EasyLib API (backend)
+        |                         |                              |
+   1.   |-- Sign in with Google ->|                              |
+   2.   |<-- ID token (JWT) ------|                              |
+   3.   |-- POST /api/v1/authentications { googleToken } ------->|
+        |                         |<-- 4. verify signature, aud -|
+        |                         |       (Google public keys)   |
+   5.   |                         |        find or create user   |
+   6.   |<-------------------- { token: <EasyLib JWT> } ---------|
+   7.   |-- GET /api/v1/booklendings  x-access-token: <EasyLib JWT> ->|
+```
+
+- Steps 1-2 happen between the browser and Google: EasyLib never sees the password
+- Steps 6-7 are the same token-based authentication seen before: `tokenChecker` does not change
+
+---
+
+<style scoped>section { font-size: 26px; }</style>
+
+# Setup in Google Cloud Console
+
+> https://console.cloud.google.com/apis/credentials
+
+1. Create (or select) a **project**
+2. Configure the **OAuth consent screen** (Google Auth Platform → Branding): app name, support email; in *Audience* keep the app in **Testing** and add test users
+3. Create **Credentials → OAuth client ID** → type **Web application**
+4. **Authorized JavaScript origins**: every origin that shows the button, e.g.
+   - `http://localhost` and `http://localhost:5173` (both needed locally)
+   - `https://easy-lib.onrender.com`, `https://<user>.github.io`
+5. Copy the **Client ID** `1234...apps.googleusercontent.com`
+
+The Client ID is **public** (it is in the frontend); the client secret is **not needed**.
+
+> https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid
+
+---
+
+<style scoped>pre { font-size: 19px; }</style>
+
+# Frontend - plain HTML
+
+Load the GIS library, declare the button, receive the ID token in a callback - [docs](https://developers.google.com/identity/gsi/web/guides/display-button)
+
+```html
+<script src="https://accounts.google.com/gsi/client" async></script>
+
+<div id="g_id_onload"
+     data-client_id="YOUR_GOOGLE_CLIENT_ID"
+     data-callback="handleCredentialResponse"></div>
+<div class="g_id_signin" data-type="standard"></div>
+
+<script>
+  async function handleCredentialResponse(response) {
+    // response.credential is the Google ID token (a JWT)
+    const res = await fetch('/api/v1/authentications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ googleToken: response.credential })
+    });
+    const data = await res.json();   // { success, token, email, id, self }
+  }
+</script>
+```
+
+---
+
+<style scoped>pre { font-size: 19px; }</style>
+
+# Frontend - EasyLib Vue `LoginGoogle.vue`
+
+The same with the JavaScript API: `initialize()` + `renderButton()` - [source](https://github.com/unitn-software-engineering/EasyLib/blob/main/frontend/src/components/LoginGoogle.vue)
 
 ```javascript
-const client = new OAuth2Client( GOOGLE_CLIENT_ID );
-async function verify( token ) {
-	const ticket = await client.verifyIdToken({
-		idToken: token,
-		// audience: GOOGLE_CLIENT_ID,  // Specify the CLIENT_ID of the app that accesses the backend
-		// Or, if multiple clients access the backend:
-		//[CLIENT_ID_1, CLIENT_ID_2, CLIENT_ID_3]
-	});
-	const payload = ticket.getPayload();
-	const userid = payload['sub'];
-	// If the request specified a Google Workspace domain:
-	// const domain = payload['hd'];
-	return payload;
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID   // from frontend/.env
+
+function handleCredentialResponse(response) {
+  if (response.credential) myLogin(response.credential)   // POST { googleToken }
+}
+
+onMounted(() => {
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleCredentialResponse
+  })
+  window.google.accounts.id.renderButton(googleLoginBtn.value, {
+    text: 'signin_with', size: 'large', theme: 'outline'
+  })
+})
+// <template> <div ref="googleLoginBtn"></div> </template>
+```
+
+---
+
+# What is inside the Google ID token?
+
+Paste `response.credential` in [jwt.io](https://jwt.io/): the payload looks like
+
+```json
+{
+  "iss": "https://accounts.google.com",           // issuer
+  "aud": "1234...apps.googleusercontent.com",     // our Client ID
+  "sub": "110169484474386276334",                 // unique, stable Google user id
+  "email": "mario.rossi@unitn.it",
+  "email_verified": true,
+  "hd": "unitn.it",                               // Google Workspace domain (if any)
+  "name": "Mario Rossi",
+  "picture": "https://lh3.googleusercontent.com/...",
+  "iat": 1764500000,                              // issued at
+  "exp": 1764503600                               // expires after 1 hour
 }
 ```
-> https://developers.google.com/identity/gsi/web/guides/verify-google-id-token?hl=it#node.js
 
+Anyone can **decode** it, only Google can **sign** it: the backend must **verify** it before trusting it.
 
+---
+
+<style scoped>section { font-size: 26px; } pre { font-size: 19px; }</style>
+
+# Backend - verify the Google ID token
+
+`$ npm install google-auth-library` - put `GOOGLE_CLIENT_ID` in `.env`
+
+```javascript
+import { OAuth2Client } from 'google-auth-library';
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+async function verify(googleToken) {
+  const ticket = await client.verifyIdToken({
+    idToken: googleToken,
+    audience: process.env.GOOGLE_CLIENT_ID  // token must be issued for OUR app
+    // or, if multiple clients access the backend: [CLIENT_ID_1, CLIENT_ID_2]
+  });
+  return ticket.getPayload();               // { sub, email, email_verified, hd, ... }
+}
+```
+
+`verifyIdToken` checks **signature** (Google public keys), `iss`, `exp`, `aud`; throws if not valid.
+
+> https://developers.google.com/identity/gsi/web/guides/verify-google-id-token#node.js
+
+---
+
+<style scoped>pre { font-size: 18px; }</style>
+
+# Backend - login endpoint with Google
+
+`\app\authentication.js` - one endpoint, two ways to log in
+
+```javascript
+router.post('', async function(req, res) {
+  let user;
+  if (req.body.googleToken) {
+    const payload = await verify(req.body.googleToken).catch(() => undefined);
+    if (!payload?.email)
+      return res.status(401).json({ success: false, message: 'Invalid Google token.' });
+
+    user = await Student.findOne({ email: payload.email }).exec();
+    if (!user) {                              // first login: create the user
+      user = new Student({ email: payload.email,
+                           password: hashPassword(randomPassword()), role: 'user' });
+      await user.save();
+    }
+  } else {
+    // ... email + password, as before
+  }
+  // from here on: same as before -> sign OUR token
+  const token = jwt.sign({ email: user.email, id: user._id, role: user.role },
+                         process.env.SUPER_SECRET, { expiresIn: 86400 });
+  res.json({ success: true, token, email: user.email, id: user._id });
+});
+```
+
+---
+
+<style scoped>section { font-size: 23px; } pre { font-size: 17px; }</style>
+
+# Good practices
+
+- **Always verify on the backend**: never trust an email sent by the frontend, nor a token only *decoded* in the browser
+- **Always set `audience`**: without it, a valid Google token issued for *another* app would be accepted
+- **Do not use the Google token as API token**: it expires in 1 hour and it is not ours; exchange it for an EasyLib JWT signed with `SUPER_SECRET`
+- **Identify users by `sub`**, the stable Google id; the email can change. Accept the email only if `email_verified` is `true`
+- **Restrict to a domain** (e.g. only `unitn.it` accounts) by checking `payload.hd` **in the backend**
+- Keep `GOOGLE_CLIENT_ID` in `.env` (backend) and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`
+
+```javascript
+if (payload.hd !== 'unitn.it') return res.status(403).json({ success: false, message: 'Only unitn.it accounts' })
+```
+
+---
+
+# Questions?
+
+marco.robol@unitn.it

@@ -22,11 +22,11 @@ Software Engineering - Lab
 - HTML, `fetch()` API, DOM manipulation
 - Vue.js, Tailwind, DaisyUI
 
-> **EasyLib** https://github.com/unitn-software-engineering/EasyLib
-> *Frontend* - https://github.com/unitn-software-engineering/EasyLibVue
-> Demo APIs - https://easy-lib.onrender.com/api/v1
-> Demo Basic Frontend - https://easy-lib.onrender.com
-> Demo Vue Frontend - https://easy-lib.onrender.com/EasyLibApp or https://unitn-software-engineering.github.io/EasyLibApp/
+> **Repo EasyLib** - https://github.com/unitn-software-engineering/EasyLib
+> This is a monorepo, with a *Vue project* in subfolder /frontend
+> **Deploy backend + basic frontend** - https://easy-lib.onrender.com
+> APIs docs self published at [/api-docs/v1](https://easy-lib.onrender.com/api-docs/v1)
+> **Deploy Vue Frontend** - https://easylibvue.onrender.com
 
 ---
 
@@ -906,6 +906,139 @@ async function deleteLending(lending) {...};
   </ul>
 </template>
 ```
+
+---
+
+# Exercise: EasyLib **Book Catalog**
+
+Add a `/catalog` page to your Vue project: books shown as **responsive cards**, a **search** box, a **Take** button for logged users, and a form to **insert** a new book.
+
+```
+src/
+├── states/loggedUser.js        # extended: persist the user in localStorage
+├── components/
+│   ├── BookCard.vue            # NEW - one book (props + emits)
+│   └── NewBookForm.vue         # NEW - insert a book (v-model + emit)
+├── views/CatalogView.vue       # NEW - fetch, filter, grid, handle events
+└── router/index.js             # NEW route /catalog
+```
+
+**Deliverable**: a PR on your project repo, with screenshots of the page on mobile and desktop.
+
+---
+
+## Step 0 - Setup
+
+- Create the project with `npm init vue@latest` (select *Router*), then `npm install`
+- Install **tailwindcss** and **DaisyUI** (see previous slides)
+- Set `HOST` to your backend, or to `https://easy-lib.onrender.com`
+- Using your own backend? Enable `cors()` on it!
+
+✅ **Check**: a DaisyUI `<button class="btn btn-primary">` is rendered styled in the home page.
+
+---
+
+## Step 1 - `BookCard.vue` *props, attribute bindings, v-if, emits*
+
+```html
+<script setup>
+const props = defineProps({ book: Object, canTake: Boolean })
+const emit = defineEmits(['take'])
+</script>
+<template>
+  <div class="card bg-base-100 shadow-md">
+    <div class="card-body">
+      <h2 class="card-title">{{ book.title }}</h2>
+      <!-- TODO: a link to the book resource, using :href -->
+      <!-- TODO: if canTake, a "Take" button that emits 'take' with book.self -->
+      <!-- TODO: otherwise, the text "Login to borrow" -->
+    </div>
+  </div>
+</template>
+```
+
+✅ **Check**: the card renders a hard-coded book passed by the parent component.
+
+---
+
+## Step 2 - `CatalogView.vue` *ref, onMounted, fetch, v-for, responsive*
+
+- `const books = ref([])`, filled with `fetch(API_URL + '/books')` in `onMounted()`
+- One `<BookCard>` for each book: `v-for="book in books" :key="book.self"`
+- Responsive layout: 1 column on mobile, 2 on `md`, 3 on `lg`
+  e.g. `class="w-full md:w-1/2 lg:w-1/3"` on each card
+- While loading, show a DaisyUI `loading` spinner (`v-if`); on error, an `alert` (`v-else-if`)
+
+✅ **Check**: resize the browser window; in the *Network* tab, find the `GET /books` request.
+
+---
+
+## Step 3 - Search *two-way binding*
+
+- Add `<input v-model="query" class="input input-bordered" placeholder="Search...">`
+- Render only the books whose title contains `query` (case insensitive)
+
+```javascript
+const query = ref('')
+```
+```html
+<BookCard v-for="book in books.filter( b => b.title.toLowerCase()
+                                    .includes(query.toLowerCase()) )" ... />
+```
+
+✅ **Check**: the list is updated while typing.
+
+**Bonus**: move the filter into a [`computed()`](https://vuejs.org/guide/essentials/computed.html) property. Why is it better?
+
+---
+
+## Step 4 - Login state *shared reactive state, localStorage*
+
+- Reuse `Login.vue` and `states/loggedUser.js` from EasyLibVue
+- In `setLoggedUser()` also save the user: `localStorage.setItem('loggedUser', JSON.stringify(data))`
+- In `clearLoggedUser()` remove it: `localStorage.removeItem('loggedUser')`
+- When `loggedUser.js` is loaded, restore the user from `localStorage`, if present
+- In `CatalogView.vue`: `<BookCard ... :can-take="!!loggedUser.token" />`
+
+✅ **Check**: after login, *Take* buttons appear without reloading; after a page reload, you are still logged in.
+
+---
+
+## Step 5 - Borrow a book *handling emits, POST with fetch*
+
+- In `CatalogView.vue`, listen to the child event: `<BookCard ... @take="takeBook" />`
+- `takeBook(bookUrl)` sends a `POST` to `/booklendings`, with the token of the logged user
+  (check the request body in the API docs at `/api-docs/v1`)
+- If `response.ok`, show a DaisyUI `alert alert-success`; otherwise show `response.status`
+
+✅ **Check**: the new lending is listed in the `/booklendings` page.
+
+---
+
+## Step 6 - `NewBookForm.vue` *v-model, emit to the parent*
+
+- An `<input v-model="title">` and a *Insert* button
+- On click, emit `created` with the title, then clear the input
+- In `CatalogView.vue`: `<NewBookForm @created="insertBook" />`
+  `insertBook(title)` sends a `POST` to `/books`, then reloads the list
+
+✅ **Check**: the new book appears in the catalog without reloading the page.
+
+---
+
+## Step 7 - Routing
+
+- In `router/index.js` add the route, lazy-loaded:
+  ```javascript
+  { path: '/catalog', name: 'catalog', component: () => import('../views/CatalogView.vue') }
+  ```
+- In `App.vue` add `<RouterLink to="/catalog">Catalog</RouterLink>` to the `<nav>`
+
+✅ **Check**: navigate between pages; the logged user is kept.
+
+**Bonus**:
+- Move `books`, `fetchBooks()` and `createBook()` to `states/books.js`, as in EasyLibVue
+- `npm run build` and serve `dist/` from your Express backend (see back up slides)
 
 ---
 
