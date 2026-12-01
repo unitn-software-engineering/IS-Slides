@@ -95,7 +95,7 @@ router.get('', async (req, res) => {
 ## Where are we headed? a frontend application
 
 ```javascript
-// https://github.com/unitn-software-engineering/EasyLibVue/blob/master/src/components/BooksTable.vue
+// https://github.com/unitn-software-engineering/EasyLib/blob/master/frontend/src/components/BooksTable.vue
 function takeBook(book) {
   if (!loggedUser.token) {
     warningMessage.value = 'Please login to take a book!'
@@ -169,6 +169,7 @@ In the next labs:
 
 Let's open our editor and create a file named *hello.js*
 
+<!-- run: browser -->
 ```javascript
 /* Hello World! program in Node.js */
 console.log("Hello World!");
@@ -202,6 +203,7 @@ undefined       // this is the returned value from console.log()
 More of a "dynamically typed" language.
 > https://dev.to/miguelmj/javascript-is-not-an-untyped-language-1jkg
 
+<!-- run: browser -->
 ```javascript
 var myvar;
 console.log(typeof (myvar));         // undefined
@@ -244,6 +246,7 @@ https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects
 ```javascript
 while (condition) { console.log('do') }
 ```
+<!-- run: browser -->
 ```javascript
 for (var i=0; i<100; i++) {    
     if ((i%2)==0) continue;     // if even, skip to the next cycle
@@ -251,6 +254,7 @@ for (var i=0; i<100; i++) {
     if (i>=10) break;           // when greater equal then 10, quit the loop
 }
 ```
+<!-- run: browser -->
 ```javascript
 for (let value of ['first','second']) {
     console.log(value)          // value is the item in the array
@@ -292,6 +296,7 @@ arrowFunction(4,2)      // 0
 
 A **callback** is a **function passed as argument to another function** and later invoked with arguments as decided by the invoking function.
 
+<!-- run: browser -->
 ```javascript
 // We can use callbacks to iterate and manipulate arrays
 // e.g. `.forEach` `.map` `.reduce` `.filter` `.find`
@@ -308,6 +313,7 @@ The callback may be invoked different times or at given events, *we will go more
 
 ### Scope of variables (& constants): global, block, function
 
+<!-- run: browser -->
 ```javascript
 const global_const = 'global_const';  // globally-scoped constant
 var global_var = 'global_var';        // globally-scoped variable
@@ -337,6 +343,7 @@ console.log(variable)                 // ReferenceError
 
 Declarations are **moved to the top**. A variable can be declared after been used.
 
+<!-- run: browser -->
 ```javascript
 var x = 1;
 function fn() {
@@ -362,6 +369,7 @@ console.log(x); // 1
 
 Define an object without defining the class
 
+<!-- run: browser -->
 ```javascript
 var car = {
     type : 'Fiat',
@@ -400,6 +408,7 @@ description.call(2,3) // 6
 
 Define a class by using a function. Instantiate a new object using the constructor.
 
+<!-- run: browser -->
 ```javascript
 function Car(type, model, color) {
     this.type = type;
@@ -444,6 +453,7 @@ rabbit.walk(); // Animal walk
 
 ### Define a class by using the new reserved `class` keyword of ES6
 
+<!-- run: browser -->
 ```javascript
 class Car3 {
     constructor(type, model, color) {
@@ -480,6 +490,7 @@ console.log(NissanQuashqai.description());
 
 # Handling errors
 
+<!-- run: browser -->
 ```javascript
 const o = {};
 try {
@@ -502,6 +513,7 @@ Functions: n18 - https://www.w3resource.com/javascript-exercises/javascript-func
 
 #### Es 1 - Arrays - Compact - Write a method that clears array from all unnecessary elements, like false, undefined, empty strings, zero, null
 
+<!-- run: browser -->
 ```javascript
 /** 
   * Task description: Write a method that clears array from all
@@ -523,6 +535,7 @@ console.log(compact(data)) // [1, 2, 3]
 
 #### Es 2 - Arrays - Flatten - Write a function that turns a deep array into a plain array. Please, do not use array.flat(); to make this task more enjoyable.
 
+<!-- run: browser -->
 ```javascript
 /** 
   * Task description: Write a method that turns a deep array into a plain array 
@@ -748,6 +761,7 @@ uuidv4(); // ⇨ '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d'
 
 ### An example - accessing the file system **synchronously**
 
+<!-- run: node files=05-Javascript/file.txt -->
 ```javascript
 var fs = require( "fs" );
 var data = fs.readFileSync( "file.txt", "utf8" );
@@ -767,6 +781,7 @@ Operations are exececuted in **sequence**, you see the contents of the file and 
 
 Let's try now an alternative implementation:
 
+<!-- run: node files=05-Javascript/file.txt -->
 ```javascript
 var fs = require( "fs" );
 fs.readFile( "file.txt", "utf8", function(error, data) {
@@ -835,6 +850,7 @@ https://medium.com/the-node-js-collection/what-you-should-know-to-really-underst
 #### An example: setTimeout
 Suppose we want a sequence of timeouts. With callback-based setTimeout() we have:
 
+<!-- run: browser -->
 ```javascript
 setTimeout(()=>{
     console.log('1000ms');         // 1000ms 
@@ -934,6 +950,7 @@ function executor( resolveFunc, rejectFunc ) {
 #### An example: setTimeout
 Suppose we want a sequence of timeouts. With callback-based setTimeout() we have:
 
+<!-- run: browser -->
 ```javascript
 setTimeout(()=>{
     console.log('1000ms');         // 1000ms 
@@ -986,6 +1003,7 @@ readPromisify('/file.md')
 
 # Handling errors within Promises
 
+<!-- run: browser -->
 ```javascript
 function sleep (ms) {
     return new Promise( (res, rej) => {
@@ -1073,6 +1091,7 @@ async function asyncExample() {
 
 # Handling errors within async functions
 
+<!-- run: browser -->
 ```javascript
 /** @return {Promise<string>} */
 function sleep (ms) {
@@ -1116,6 +1135,7 @@ Javascript promises - mastering the asynchronous - **codingame.com**
 
 ## Generator function
 
+<!-- run: browser -->
 ```javascript
 function* generator(i) {
   yield i;
@@ -1139,6 +1159,7 @@ console.log(gen.next().value);
 
 Since generators are iterables, you can implement an iterator in an easier way. Then you can iterate through the generators using the for...of loop.
 
+<!-- run: browser -->
 ```javascript
 function* generatorFunc() {
     yield 1;
@@ -1224,6 +1245,7 @@ setTimeout(   () => console.log('setTimeout 0 callback') , 0)
 
 ### An example
 
+<!-- run: node -->
 ```javascript
 // micromacro.js
 setImmediate(           () => console.log('setImmediate')  );  // macrotask
@@ -1273,6 +1295,7 @@ function recursive3 () {
 
 ### An example: In which order will these executes?
 
+<!-- run: node -->
 ```javascript
 for ( let i=0; i<2 ; i++) {
     process.nextTick( () => {

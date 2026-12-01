@@ -47,14 +47,14 @@ Software Engineering - Lab
 
 ## Matchers [jestjs.io/docs/using-matchers](https://jestjs.io/docs/using-matchers)
 
-`./someModule.js`
 ```javascript
+// ./someModule.js
 function concatenateStrings (a, b) { return '' + a + b }
 module.exports = concatenateStrings
 ```
 
-`./someModule.test.js`
 ```javascript
+//./someModule.test.js
 const conc = require('./someModule')
 test('conc(2,2)', () => {
     expect(conc(2, 2)).toBe('22');
@@ -66,6 +66,8 @@ test('concat(null,null)', () => {
     expect(conc(null,null)).toBe('nullnull');
 });
 ```
+
+<!-- run: stackblitz path=11-Testing/testing start="jest someModule" -->
 
 ---
 
@@ -190,9 +192,10 @@ require("dotenv").config()                                              // .jest
 
 ## Test EasyLib with *mock-functions*
 
-`EasyLib\app\books.test.js` https://jestjs.io/docs/en/mock-functions
+https://jestjs.io/docs/en/mock-functions
 
 ```javascript
+// EasyLib\app\books.test.js
 describe('GET /api/v1/books', () => {
   let bookSpy; // Moking Book.find method
   beforeAll( () => {
@@ -218,13 +221,11 @@ describe('GET /api/v1/books', () => {
 
 # EasyLib Links
 
-> **EasyLib repos**
-> BackEnd - https://github.com/unitn-software-engineering/EasyLib
-> Vue FrontEnd - https://github.com/unitn-software-engineering/EasyLibVue
-
-> **EasyLib deploys**
-> Basic Frontend - https://easy-lib.onrender.com/
-> Vue Frontend - https://easy-lib.onrender.com/EasyLibApp/ or https://unitn-software-engineering.github.io/EasyLibApp/
+> **Repo EasyLib** - https://github.com/unitn-software-engineering/EasyLib
+> This is a monorepo, with a *Vue project* in subfolder /frontend
+> **Deploy backend + basic frontend** - https://easy-lib.onrender.com
+> APIs docs self published at [/api-docs/v1](https://easy-lib.onrender.com/api-docs/v1)
+> **Deploy Vue Frontend** - https://easylibvue.onrender.com
 
 ---
 

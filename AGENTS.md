@@ -70,6 +70,23 @@ npx marp --no-stdin --allow-local-files README.md --images png -o /tmp/slides/s.
 - **Prompt OpenCode nelle slide:** uno per task, con vincoli espliciti ("solo questo task", "non scrivere test", "non aggiungere dipendenze").
 - Mostrare solo comandi e opzioni che esistono davvero: niente CLI o flag inventati.
 
+## Sito (`site/`)
+
+Mini-sito Astro + Starlight + Svelte generato dai deck: `cd site && npm run dev` (o `npm run build`).
+`scripts/sync-decks.mjs` converte ogni `NN-Nome/README.md` in `src/content/docs/` ed esporta le slide HTML in `public/slides/` (entrambi generati, non versionati). Deploy su GitHub Pages con `.github/workflows/site.yml`.
+
+Blocchi di codice eseguibili: un commento subito prima del blocco, invisibile nelle slide (finisce nelle note del relatore):
+- `<!-- run: browser -->` — JS o HTML eseguito nella pagina, in un iframe sandbox;
+- `<!-- run: node files=05-Javascript/file.txt -->` — file singolo su StackBlitz (Node nel browser), dipendenze rilevate da `require`/`import`;
+- `<!-- run: stackblitz path=06-Express/myproject -->` — cartella intera su StackBlitz (senza blocco di codice); `start="jest someModule"` sostituisce lo script di avvio; senza `package.json` diventa un sito statico;
+- `<!-- run: browser file=09-Frontend/Fetch/fetch.html -->` — file HTML del repo nell'iframe, con i `<script src>` locali incorporati (senza blocco di codice);
+- `<!-- run: openapi -->` — YAML OpenAPI renderizzato con Swagger UI; ai frammenti viene aggiunta un'intestazione minima;
+- `<!-- run: local env=DB_URL -->` — nessuna esecuzione: comandi da copiare per eseguirlo in locale (es. MongoDB, che dal browser non è raggiungibile); `env=` aggiunge il file `.env`.
+
+Gli embed StackBlitz (`node`, `stackblitz`) funzionano solo in browser Chromium e solo se la pagina è cross-origin isolated: `astro dev`/`astro preview` inviano `COOP: same-origin` e `COEP: credentialless` (plugin in `astro.config.mjs`). GitHub Pages non permette header personalizzati.
+
+Marcare solo blocchi autosufficienti (nessuna variabile definita in altre slide). Nel browser non esistono `fs`, `process.nextTick`, `setImmediate`: per quelli usare `node`.
+
 ## Git
 
 - Non fare commit o push senza richiesta esplicita.

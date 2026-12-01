@@ -34,6 +34,7 @@ Software Engineering - Lab
 
 > The standard markup language for Web pages https://www.w3schools.com/html
 
+<!-- run: browser -->
 ```html
 <!DOCTYPE html>                               <!-- HTML5 document -->
 <html>                                        <!-- Root element -->
@@ -58,6 +59,7 @@ Software Engineering - Lab
 
 > The language we use to style an HTML document https://www.w3schools.com/css
 
+<!-- run: browser -->
 ```html
 <head>                                            <!-- Internal CSS -->
   <style>                                         
@@ -113,6 +115,7 @@ Media query is a CSS technique introduced in CSS3. It uses the @media rule to in
 
 > Before the Flexbox Layout module, there were four layout modes: (i) **Block**, for sections in a webpage; (ii) **Inline**, for text; (iii) **Table**, for two-dimensional table data; (iv) **Positioned**, for explicit position of an element. The **Flexible Box Layout Module**, makes it easier to design flexible responsive layout structure without using float or positioning. https://www.w3schools.com/css/css3_flexbox.asp
 
+<!-- run: browser -->
 ```html
 <div style="display: flex; flex-wrap: wrap;">
   <div style="padding: 5rem">Item 1</div>
@@ -132,6 +135,7 @@ Media query is a CSS technique introduced in CSS3. It uses the @media rule to in
 
 A utility-first CSS framework packed with classes like flex, `pt-4`, `text-center` and `rotate-90` that can be composed to build any design, directly in your markup.
 
+<!-- run: browser -->
 ```html
 <!doctype html>
 <html>
@@ -154,6 +158,7 @@ A utility-first CSS framework packed with classes like flex, `pt-4`, `text-cente
 
 ## [`daisyUI`](https://daisyui.com/) A component library for Tailwind CSS
 
+<!-- run: browser -->
 ```html
 <!doctype html>
 <html>
@@ -190,6 +195,7 @@ A utility-first CSS framework packed with classes like flex, `pt-4`, `text-cente
 
 > https://tailwindcss.com/docs/responsive-design
 
+<!-- run: browser -->
 ```html
 <!doctype html>
 <html>
@@ -270,6 +276,8 @@ document.appendChild(element)	            // Add an HTML element
 
 **TODO**: Read the content of an HTML element, then modify its innerHTML!
 
+<!-- run: browser file=09-Frontend/Events/index.html -->
+
 ---
 
 ## JavaScript `fetch()` API
@@ -295,6 +303,8 @@ else
 ```
 
 **TODO**: Try retrieving all the books from [easy-lib.onrender.com](https://easy-lib.onrender.com), then insert a new one!
+
+<!-- run: browser file=09-Frontend/Fetch/fetch.html -->
 
 ---
 
@@ -432,6 +442,7 @@ Permettono di salvare coppie key/value nel browser. I dati rimangono memorizzati
 
 > (i) Rispetto ai cookies, il server non può manipolarne la memorizzazione tramite HTTP headers e questi **non vengono inviati con ogni richiesta**. (ii) **L’archiviazione è legata alla sorgete** (origin) (domain/protocol/port triplet), quindi sotto domini differenti non possono accedere ai dati tra di loro. https://it.javascript.info/localstorage
 
+<!-- run: browser -->
 ```javascript
 localStorage.setItem('test', 1);            // memorizza la coppia key/value.
 alert( localStorage.getItem('test') ); // 1 // legge la coppia key/value
@@ -461,6 +472,7 @@ alert( localStorage.getItem('test') ); // 1 // legge la coppia key/value
 
 > https://vuejs.org/guide/quick-start.html (other quick-start alternatives)
 
+<!-- run: browser -->
 ```html
 <div id="app">
     <h1>{{ message }}</h1>
@@ -747,12 +759,13 @@ In addition to receiving props, a child component can also emit events to the pa
 
 # EasyLib Vue-based Frontend
 
-Repository - https://github.com/unitn-software-engineering/EasyLibVue
-Deploy - https://unitn-software-engineering.github.io/EasyLibApp/
+> **Monorepo**: https://github.com/unitn-software-engineering/EasyLib
 
+> **Vue npm project** in subfolder /frontend
+> **Deployed** at https://easylibvue.onrender.com
 
 ```html
-<!-- `EasyLibVue\src\App.vue` -->
+<!-- EasyLibVue\src\App.vue -->
 import Login from '@/components/Login.vue'
 ...
 <nav>
@@ -1085,6 +1098,7 @@ FRONTEND='../EasyLibVue/dist'
 
 - Serving over HTTP using ES modules syntax
 
+<!-- run: browser -->
 ```html
 <script type="importmap">
   {

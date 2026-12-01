@@ -1,0 +1,346 @@
+// Converts the Marp decks (NN-Name/README.md) into Starlight pages and
+// exports each deck as HTML slides. The decks stay the single source:
+// everything written here is generated and git-ignored.
+//
+//   src/content/docs/<nn-name>.md         reading page (one file per chapter: a flat sidebar)
+//   src/content/docs/<nn-name>/           its images
+//   public/slides/<NN-Name>/index.html    Marp HTML export (+ images)
+//
+// Code blocks become interactive when preceded by a marker comment,
+// invisible to Marp:
+//   <!-- run: browser -->                    JS/HTML in a sandboxed iframe
+//   <!-- run: node files=05-Javascript/file.txt -->   single file on StackBlitz
+//   <!-- run: stackblitz path=06-Express/myproject --> whole folder on StackBlitz (no code block)
+//        options: open=file.js  start="jest someModule" (command run on load)
+//   <!-- run: browser file=09-Frontend/Fetch/fetch.html --> a repo HTML file in the iframe (no code block)
+//   <!-- run: openapi -->                    YAML rendered with Swagger UI (fragments get a minimal header)
+
+import { execFile } from 'node:child_process';
+import { watch } from 'node:fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { BASE, REPO } from '../site.config.mjs';
+
+const run = promisify(execFile);
+const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(SITE_DIR, '..');
+const OUT_DOCS = path.join(SITE_DIR, 'src/content/docs');
+const OUT_SLIDES = path.join(SITE_DIR, 'public/slides');
+const MARP = path.join(SITE_DIR, 'node_modules/.bin/marp');
+
+const IMAGE_EXT = /\.(png|jpe?g|gif|svg|webp)$/i;
+const SKIP_DIRS = new Set(['node_modules', '.git', 'tmp', 'dist', 'coverage']);
+const SKIP_FILES = new Set(['.DS_Store', 'package-lock.json']);
+const BINARY_EXT = /\.(png|jpe?g|gif|svg|webp|ico|pdf|zip|gz|woff2?|ttf|eot|mp4|mp3)$/i;
+const MARP_IMAGE_KEYWORD =
+  /^(bg|fit|contain|cover|auto|left|right|vertical|\d+%|(w|h|width|height|left|right):\S+|(blur|brightness|contrast|drop-shadow|grayscale|hue-rotate|invert|opacity|saturate|sepia)(:\S*)?)$/;
+
+const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
+const exists = (p) => fs.access(p).then(() => true, () => false);
+const warn = (...a) => console.warn('  ⚠', ...a);
+
+async function walk(dir, rel = '') {
+  const out = [];
+  for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(e.name) || SKIP_FILES.has(e.name)) continue;
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...(await walk(path.join(dir, e.name), r)));
+    else out.push(r);
+  }
+  return out;
+}
+
+/** Text files of a folder, for StackBlitz ({ "index.js": "..." }). */
+async function projectFiles(relDir) {
+  const dir = path.join(ROOT, relDir);
+  const files = {};
+  for (const f of await walk(dir)) {
+    if (BINARY_EXT.test(f)) { warn(`${relDir}/${f}: binary file not sent to StackBlitz`); continue; }
+    const content = await fs.readFile(path.join(dir, f), 'utf8');
+    if (content.length > 200_000) { warn(`${relDir}/${f}: too large, skipped`); continue; }
+    files[f] = content;
+  }
+  return files;
+}
+
+function parseMarker(spec) {
+  const type = spec.trim().split(/\s+/)[0];
+  const opts = {};
+  for (const [, k, q, v] of spec.matchAll(/(\w+)=(?:"([^"]*)"|(\S+))/g)) opts[k] = q ?? v;
+  return { type, opts };
+}
+
+/** A repo HTML file with its local <script src> / stylesheet links inlined. */
+async function inlinedHtml(relFile) {
+  const dir = path.dirname(path.join(ROOT, relFile));
+  let html = await fs.readFile(path.join(ROOT, relFile), 'utf8');
+  const local = (u) => !/^(https?:)?\/\//.test(u);
+  for (const m of [...html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g)]) {
+    if (!local(m[1])) continue;
+    const js = await fs.readFile(path.join(dir, m[1]), 'utf8');
+    html = html.replace(m[0], () => `<script>\n${js}\n</script>`);
+  }
+  for (const m of [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"\s*\/?>/g)]) {
+    if (!local(m[1])) continue;
+    const css = await fs.readFile(path.join(dir, m[1]), 'utf8');
+    html = html.replace(m[0], () => `<style>\n${css}\n</style>`);
+  }
+  return html;
+}
+
+function runnableDiv(attrs) {
+  const a = Object.entries(attrs)
+    .filter(([, v]) => v != null && v !== '')
+    .map(([k, v]) => `data-${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+    .join(' ');
+  return `<div class="runnable" ${a}></div>`;
+}
+
+const cleanHeading = (s) => s.replace(/[*_`]/g, '').replace(/<[^>]+>/g, '').trim();
+
+async function convertDeck(dirName, source, outDir) {
+  const deckDir = path.join(ROOT, dirName);
+  const num = dirName.slice(0, 2);
+  // drop the Marp front matter
+  let body = source.replace(/\r\n/g, '\n');
+  if (body.startsWith('---')) {
+    const end = body.indexOf('\n---', 3);
+    if (end > 0) body = body.slice(body.indexOf('\n', end + 1) + 1);
+  }
+
+  const lines = body.split('\n');
+  const out = [];
+  let title = null;
+  let lastHeading = '';
+  let fence = null;          // { char, len, lang, start, run }
+  let inComment = false;
+  let pendingRun = null;
+  const copied = new Map();
+
+  const rewriteImages = async (line) => {
+    const re = /!\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g;
+    let result = '';
+    let last = 0;
+    for (const m of line.matchAll(re)) {
+      result += line.slice(last, m.index);
+      last = m.index + m[0].length;
+      const alt = m[1].split(/\s+/).filter((t) => t && !MARP_IMAGE_KEYWORD.test(t)).join(' ');
+      const url = m[2];
+      if (/^(https?:)?\/\//.test(url) || url.startsWith('data:')) { result += `![${alt}](${url})`; continue; }
+      const abs = path.resolve(deckDir, decodeURI(url));
+      if (!(await exists(abs))) { warn(`${dirName}: missing image ${url}`); continue; }
+      let name = copied.get(abs);
+      if (!name) {
+        name = path.relative(deckDir, abs).replace(/\.\.\//g, 'up_').replace(/[\/\s]/g, '_');
+        await fs.copyFile(abs, path.join(outDir, name));
+        copied.set(abs, name);
+      }
+      result += `![${alt}](./${path.basename(outDir)}/${encodeURI(name)})`;
+    }
+    return result + line.slice(last);
+  };
+
+  for (const line of lines) {
+    // ---- inside a code fence
+    if (fence) {
+      const t = line.replace(/^\s*(>\s?)*/, '').trim(); // fences may sit in a blockquote
+      const closes = t.length >= fence.len && t === fence.char.repeat(t.length);
+      if (!closes) { fence.code.push(line); out.push(line); continue; }
+      out.push(line);
+      if (fence.run) {
+        const { type, opts } = fence.run;
+        const code = fence.code.join('\n');
+        const attrs = { run: type, lang: fence.lang, code: b64(code), title: `${num} · ${lastHeading}`, env: opts.env };
+        if (opts.files) {
+          const extra = {};
+          for (const f of opts.files.split(',')) extra[path.basename(f)] = await fs.readFile(path.join(ROOT, f), 'utf8');
+          attrs.files = b64(JSON.stringify(extra));
+        }
+        out.push('', runnableDiv(attrs));
+      }
+      fence = null;
+      continue;
+    }
+
+    // ---- inside a multi-line HTML comment
+    if (inComment) { out.push(line); if (line.includes('-->')) inComment = false; continue; }
+
+    const marker = line.match(/^\s*<!--\s*run:\s*(.*?)\s*-->\s*$/);
+    if (marker) {
+      const m = parseMarker(marker[1]);
+      if (m.type === 'stackblitz') {
+        if (!m.opts.path) { warn(`${dirName}: stackblitz marker without path=`); continue; }
+        const files = await projectFiles(m.opts.path);
+        out.push('', runnableDiv({
+          run: 'stackblitz', title: `${num} · ${m.opts.path.split('/').pop()}`,
+          path: m.opts.path, open: m.opts.open, start: m.opts.start, files: b64(JSON.stringify(files)),
+        }), '');
+      } else if (m.type === 'browser' && m.opts.file) {
+        const ext = path.extname(m.opts.file).slice(1);
+        const code = ext === 'html' ? await inlinedHtml(m.opts.file) : await fs.readFile(path.join(ROOT, m.opts.file), 'utf8');
+        out.push('', runnableDiv({
+          run: 'browser', lang: ext === 'js' ? 'javascript' : ext, code: b64(code),
+          title: `${num} · ${path.basename(m.opts.file)}`, path: m.opts.file,
+        }), '');
+      } else {
+        pendingRun = m;
+      }
+      continue;
+    }
+
+    // fences may also open in a blockquote ("> ```") or a list item ("3. ```")
+    const fenceOpen = line.match(/^\s*(?:>\s?)*(?:(?:\d+\.|[-*+])\s+)?(`{3,}|~{3,})\s*([\w+-]*)/);
+    if (fenceOpen) {
+      fence = { char: fenceOpen[1][0], len: fenceOpen[1].length, lang: fenceOpen[2] || 'text', code: [], run: pendingRun };
+      pendingRun = null;
+      out.push(line);
+      continue;
+    }
+    if (pendingRun && line.trim()) { warn(`${dirName}: run marker not followed by a code block`); pendingRun = null; }
+
+    if (line.includes('<!--') && !line.slice(line.indexOf('<!--')).includes('-->')) {
+      inComment = true; out.push(line); continue;
+    }
+    if (/^\s*<style\b[^>]*>.*<\/style>\s*$/.test(line)) continue; // Marp per-slide styles
+
+    const heading = line.match(/^(#{1,6})\s+(.*)$/);
+    if (heading) {
+      const text = cleanHeading(heading[2]);
+      if (!title && heading[1] === '#') { title = text; continue; }
+      lastHeading = text;
+      out.push((heading[1].length < 6 ? '#' : '') + line);
+      continue;
+    }
+
+    if (/^-{3,}\s*$/.test(line)) {
+      if (out.length && out[out.length - 1].trim() !== '') out.push('');
+      out.push('---');
+      continue;
+    }
+
+    out.push(line.includes('![') ? await rewriteImages(line) : line);
+  }
+
+  return { title: title ?? dirName, body: out.join('\n') };
+}
+
+async function exportSlides(dirName, readme) {
+  const deckDir = path.join(ROOT, dirName);
+  const outDir = path.join(OUT_SLIDES, dirName);
+  await fs.mkdir(outDir, { recursive: true });
+  for (const f of await walk(deckDir)) {
+    if (!IMAGE_EXT.test(f)) continue;
+    await fs.mkdir(path.dirname(path.join(outDir, f)), { recursive: true });
+    await fs.copyFile(path.join(deckDir, f), path.join(outDir, f));
+  }
+  await run(MARP, ['--no-stdin', path.join(deckDir, readme), '-o', path.join(outDir, 'index.html')]);
+}
+
+async function listChapters() {
+  return (await fs.readdir(ROOT, { withFileTypes: true }))
+    .filter((e) => e.isDirectory() && /^\d\d-/.test(e.name))
+    .map((e) => e.name)
+    .sort();
+}
+
+/** Converts one deck: reading page, its images, HTML slides. */
+export async function syncChapter(dirName) {
+  const readme = (await fs.readdir(path.join(ROOT, dirName))).find((f) => /^readme\.md$/i.test(f));
+  if (!readme) return null;
+  const slug = dirName.toLowerCase();
+  const outDir = path.join(OUT_DOCS, slug);
+  await fs.rm(outDir, { recursive: true, force: true });
+  await fs.mkdir(outDir, { recursive: true });
+  const source = await fs.readFile(path.join(ROOT, dirName, readme), 'utf8');
+  const { title, body } = await convertDeck(dirName, source, outDir);
+  const num = Number(dirName.slice(0, 2));
+  const label = `${dirName.slice(0, 2)} · ${dirName.slice(3).replace(/([a-z])(?=[A-Z][a-z])/g, '$1 ').replace('Git Hub', 'GitHub')}`;
+  const page = [
+    '---',
+    `title: ${JSON.stringify(title)}`,
+    'sidebar:',
+    `  order: ${num}`,
+    `  label: ${JSON.stringify(label)}`,
+    '---',
+    '',
+    `[Slides](${BASE}/slides/${dirName}/index.html) · [Source on GitHub](https://github.com/${REPO}/tree/main/${dirName})`,
+    '',
+    body,
+  ].join('\n');
+  await fs.writeFile(path.join(OUT_DOCS, `${slug}.md`), page);
+  await exportSlides(dirName, readme).catch((e) => warn(`${dirName}: slide export failed: ${e.message}`));
+  return { slug, title, label };
+}
+
+/** Home page listing the chapters, read back from the generated pages. */
+async function writeIndex() {
+  const chapters = [];
+  for (const dirName of await listChapters()) {
+    const slug = dirName.toLowerCase();
+    const page = await fs.readFile(path.join(OUT_DOCS, `${slug}.md`), 'utf8').catch(() => null);
+    if (!page) continue;
+    const field = (k) => JSON.parse(page.match(new RegExp(`^\\s*${k}: (".*")$`, 'm'))[1]);
+    chapters.push({ slug, title: field('title'), label: field('label') });
+  }
+  const index = [
+    '---',
+    'title: Software Engineering — Lab',
+    'sidebar:',
+    '  order: -1',
+    '  label: Home',
+    '---',
+    '',
+    'Lab material of the *Software Engineering* course, University of Trento.',
+    'Each chapter is generated from the slide deck: read it here, run the examples in the browser, or open the original slides.',
+    '',
+    ...chapters.map((c) => `- [${c.label}](${BASE}/${c.slug}/) — ${c.title}`),
+    '',
+  ].join('\n');
+  await fs.writeFile(path.join(OUT_DOCS, 'index.md'), index);
+}
+
+export async function syncAll() {
+  await fs.rm(OUT_DOCS, { recursive: true, force: true });
+  await fs.rm(OUT_SLIDES, { recursive: true, force: true });
+  await fs.mkdir(OUT_DOCS, { recursive: true });
+  await fs.mkdir(OUT_SLIDES, { recursive: true });
+  if (await exists(path.join(ROOT, 'vevox.png'))) await fs.copyFile(path.join(ROOT, 'vevox.png'), path.join(OUT_SLIDES, 'vevox.png'));
+  await Promise.all(
+    (await listChapters()).map(async (dirName) => {
+      if (await syncChapter(dirName)) console.log(`✓ ${dirName}`);
+    }),
+  );
+  await writeIndex();
+  console.log('✓ pages in src/content/docs/, slides in public/slides/');
+}
+
+/**
+ * Used by `astro dev`: re-syncs a chapter when any file in its folder changes
+ * (the deck, its images, or the example files that its markers embed).
+ */
+export function watchDecks(log = console) {
+  const pending = new Map();
+  const watcher = watch(ROOT, { recursive: true }, (_event, file) => {
+    if (!file) return;
+    const [dirName, ...rest] = file.split(path.sep);
+    if (!/^\d\d-/.test(dirName) || rest.includes('node_modules') || /\.pdf$/i.test(file)) return;
+    clearTimeout(pending.get(dirName));
+    pending.set(dirName, setTimeout(async () => {
+      pending.delete(dirName);
+      try {
+        await syncChapter(dirName);
+        await writeIndex();
+        log.info(`re-synced ${dirName}`);
+      } catch (e) {
+        log.error(`sync of ${dirName} failed: ${e.message}`);
+      }
+    }, 300));
+  });
+  return () => watcher.close();
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  syncAll().catch((e) => { console.error(e); process.exit(1); });
+}

@@ -93,6 +93,8 @@ app.listen(port, function() {
 
 > TODO Test from the browser
 
+<!-- run: stackblitz path=06-Express/Express/exercises/hello -->
+
 ---
 
 ## **Routing** with Express
@@ -201,6 +203,8 @@ Play with Postman, submit example requests and analyse what arrives to the serve
 - Specify different **headers** `req.headers` and **query** `req.query` parameters.
 - Send a json encoded **body** and try json body-parser to access `req.body`.
 
+<!-- run: stackblitz path=06-Express/myproject -->
+
 ---
 
 # What are middlewares, and how do they work? ...
@@ -239,6 +243,8 @@ Run the script and then open [http://localhost:3000](http://localhost:3000) in y
 - [http://localhost:3000/hello](http://localhost:3000/hello)
 - [http://localhost:3000/index.html](http://localhost:3000/index.html)
 - [http://localhost:3000/image1.jpg](http://localhost:3000/image1.jpg)
+
+<!-- run: stackblitz path=06-Express/Express/exercises/mid-static -->
 
 To mount the `static` middleware under a given path e.g.`/public`:
 ```javascript

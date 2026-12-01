@@ -1,0 +1,19 @@
+{
+  "name": "is-slides-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-decks.mjs",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/svelte": "^9.0.1",
+    "@marp-team/marp-cli": "^4.5.1",
+    "@stackblitz/sdk": "^1.11.1",
+    "astro": "^7.3.8",
+    "svelte": "^5.59.2"
+  }
+}

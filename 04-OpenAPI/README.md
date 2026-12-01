@@ -36,6 +36,7 @@ Use the following tools to document and test your APIs:
 
 A sample OpenAPI 3.0 definition written in YAML looks like:
 
+<!-- run: openapi -->
 ```yaml
 openapi: 3.0.0
 info:
@@ -79,6 +80,7 @@ openapi: 3.0.0
 
 The `info` section contains API information: `title`, `description` (optional), `version`:
 
+<!-- run: openapi -->
 ```yaml
 info:
   title: Sample API
@@ -129,6 +131,7 @@ All paths are relative to the [API server URL](https://swagger.io/docs/specifica
 
 The `paths` section defines individual endpoints (paths) in your API, and the **HTTP methods** (operations) supported by these endpoints. A single path can support multiple operations, for example `GET /users` to get a list of users and `POST /users` to add a new user. For example, `GET /users`:
 
+<!-- run: openapi -->
 ```yaml
 paths:
   /users:
@@ -178,6 +181,7 @@ paths:
   /users?role={role}:
 ```
 
+<!-- run: openapi -->
 ```yaml
 # Correct
 paths:
@@ -263,6 +267,7 @@ components:
 
 Create your `oas3.yaml` in your repo and commit.
 
+<!-- run: openapi -->
 ```yaml
 # https://github.com/unitn-software-engineering/EasyLib/oas3.yaml
 openapi: 3.0.0
@@ -285,6 +290,7 @@ Now, starting from your user stories, design your RESTful APIs.
 
 1. Identify at least **3 resources** and define the schemas
 
+<!-- run: openapi -->
 ```yaml
 # https://github.com/unitn-software-engineering/EasyLib/oas3.yaml
 components:

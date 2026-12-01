@@ -21,11 +21,11 @@ Software Engineering - Lab
 
 In today's class, we will see how to set-up a continuous integration environment with Github Actions, and how to deploy our application on Render.com.
 
-> **EasyLib** https://github.com/unitn-software-engineering/EasyLib
-> [**easy-lib**.onrender.com](https://**easy-lib**.onrender.com)
-
-> EasyLib **Vue** FrontEnd: https://github.com/unitn-software-engineering/EasyLibVue
-> [**easylibvue**.onrender.com](https://easylibvue.onrender.com)
+> **Repo EasyLib** - https://github.com/unitn-software-engineering/EasyLib
+> This is a monorepo, with a *Vue project* in subfolder /frontend
+> **Deploy backend + basic frontend** - https://easy-lib.onrender.com
+> APIs docs self published at [/api-docs/v1](https://easy-lib.onrender.com/api-docs/v1)
+> **Deploy Vue Frontend** - https://easylibvue.onrender.com
 
 ---
 

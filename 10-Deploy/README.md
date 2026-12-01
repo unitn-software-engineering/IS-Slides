@@ -21,13 +21,11 @@ Software Engineering - Lab
 
 In today's class, we will see how to deploy your application on the cloud at `Render.com`
 
-> **EasyLib repos**
-> BackEnd - https://github.com/unitn-software-engineering/EasyLib
-> Vue FrontEnd - https://github.com/unitn-software-engineering/EasyLibVue
-
-> **EasyLib deploys**
-> Basic Frontend - https://easy-lib.onrender.com/
-> Vue Frontend - https://easy-lib.onrender.com/EasyLibApp/
+> **Repo EasyLib** - https://github.com/unitn-software-engineering/EasyLib
+> This is a monorepo, with a *Vue project* in subfolder /frontend
+> **Deploy backend + basic frontend** - https://easy-lib.onrender.com
+> APIs docs self published at [/api-docs/v1](https://easy-lib.onrender.com/api-docs/v1)
+> **Deploy Vue Frontend** - https://easylibvue.onrender.com
 
 ---
 
@@ -104,11 +102,11 @@ const PORT = process.env.PORT || 8080
 
 If your frontend does not require a build process (e.g. pure html-js) you don't this step!
 
-> EasyLib Front-end Repository
-> https://github.com/unitn-software-engineering/EasyLibVue
+> **Monorepo EasyLib** at https://github.com/unitn-software-engineering/EasyLib,
+> *Vue project* in subfolder /frontend
 
-> EasyLib deployed front-end application
-> https://unitn-software-engineering.github.io/EasyLibApp/
+> **Deploys**: Backend (with built-in basic frontend) at https://easy-lib.onrender.com, 
+> Vue Frontend at https://easylibvue.onrender.com
 
 ---
 
@@ -153,6 +151,8 @@ FRONTEND='./Frontend/dist'
 > When ready to ship app to production, run the following: `npm run build`. This generates minified html+javascript frontend in `.\dist` folder. Create a **dedicated repository for hosting** on github to host your frontend, then push your built frontend manually or with a script `EasyLibVue\deploy.sh`: 
 > 
 > ```bash
+> # deploy.sh
+> #!/bin/bash
 > npm run build # build Vue app
 > cd dist # navigate into the build output directory
 > git init

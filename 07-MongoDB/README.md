@@ -100,6 +100,7 @@ A distributed, **document-oriented** database that stores data in JSON-like docu
 ---
 
 ## Access with **Node.js Drivers** `npm install mongodb`
+<!-- run: local -->
 ```javascript
 const { MongoClient } = require("mongodb");
 const uri = "mongodb://localhost:27017/";
@@ -299,6 +300,7 @@ How can we set the `DB_URL` env variable when we run the script?
 > `$ npm install dotenv`
 
 Dotenv **module** loads environment variables from a `.env` file into `process.env.`:
+<!-- run: local env=DB_URL -->
 ```javascript
 import 'dotenv/config'            // require('dotenv').config()
 console.log(process.env.DB_URL)

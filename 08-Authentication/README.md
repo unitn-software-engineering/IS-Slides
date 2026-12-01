@@ -105,11 +105,11 @@ Play with JSON Web Tokens at [jwt.io](https://jwt.io/)
 
 # Implementation in EasyLib
 
-> **EasyLib** https://github.com/unitn-software-engineering/EasyLib
-> *VueFrontend* - https://github.com/unitn-software-engineering/EasyLibVue
-> Demo APIs - https://easy-lib.onrender.com/api/v1
-> Demo Basic Frontend - https://easy-lib.onrender.com
-> Demo Vue Frontend - https://easy-lib.onrender.com/EasyLibApp or https://unitn-software-engineering.github.io/EasyLibApp/
+> **Repo EasyLib** - https://github.com/unitn-software-engineering/EasyLib
+> This is a monorepo, with a *Vue project* in subfolder /frontend
+> **Deploy backend + basic frontend** - https://easy-lib.onrender.com
+> APIs docs self published at [/api-docs/v1](https://easy-lib.onrender.com/api-docs/v1)
+> **Deploy Vue Frontend** - https://easylibvue.onrender.com
 
 JWT token authentication for Express JS via Middlewears: https://medium.com/ms-club-of-sliit/jwt-bearer-token-authentication-for-express-js-5e95bf4dead0
 
@@ -154,6 +154,8 @@ var token = jwt.sign(payload, process.env.SUPER_SECRET, options);
 JWT secret passphrase used to sign the token is not hardcoded in the src code but taken from the system variable `SUPER_SECRET`. Never commit passwords or configurations in the source code!
 
 Locally, we need to set our `SUPER_SECRET` system variable before running our application. But how?
+
+<!-- run: stackblitz path=08-Authentication/token-generator -->
 
 ---
 

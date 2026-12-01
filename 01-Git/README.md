@@ -726,8 +726,7 @@ marco.robol@unitn.it
 
 # Additional material
 
-> ### Cheat sheet https://www.atlassian.com/git/tutorials/atlassian-git-cheatsheet
-
-> ### `gitk` Integrated UI
-> ### Learn Git Branching https://learngitbranching.js.org/?locale=en_US
-> ### An open source game about learning Git https://ohmygit.org/
+- Cheat sheet https://www.atlassian.com/git/tutorials/atlassian-git-cheatsheet
+- `gitk` Integrated UI
+- Learn Git Branching https://learngitbranching.js.org/?locale=en_US
+- An open source game about learning Git https://ohmygit.org/
