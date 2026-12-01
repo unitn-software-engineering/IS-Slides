@@ -1,0 +1,202 @@
+---
+// Right column of chapter pages: a vertical timeline of the slides (read from
+// the bars that scripts/sync-decks.mjs puts at the top of each slide), with a
+// pointer that follows the slide in view. Other pages keep Starlight's TOC.
+import Default from '@astrojs/starlight/components/TableOfContents.astro';
+
+const body = Astro.locals.starlightRoute.entry.body ?? '';
+const unescape = (t: string) =>
+  t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+// level: 1 = `#` heading in the deck, 2 = `##`, 3 = deeper (as indentation in a table of contents)
+const slides = [...body.matchAll(/<div class="slide-bar" id="slide-(\d+)" data-title="([^"]*)" data-level="(\d)"/g)].map(
+  ([, n, title, level]) => ({ n, title: unescape(title), level: Number(level) }),
+);
+---
+
+{
+  slides.length ? (
+    <nav class="slide-timeline" aria-labelledby="slide-timeline-title">
+      <h2 id="slide-timeline-title">Slides</h2>
+      <div class="track">
+        <span class="pointer" aria-hidden="true" />
+        <ol>
+          {slides.map((s) => (
+            <li data-slide={s.n} class={`level-${s.level}`}>
+              <a href={`#slide-${s.n}`} title={s.title}>
+                <span class="num">{s.n}</span>
+                <span class="text">{s.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </nav>
+  ) : (
+    <Default />
+  )
+}
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.slide-timeline');
+  if (nav) {
+    const items = [...nav.querySelectorAll<HTMLLIElement>('li[data-slide]')];
+    const bars = items.map((li) => document.getElementById(`slide-${li.dataset.slide}`));
+    const pointer = nav.querySelector<HTMLElement>('.pointer')!;
+    const scroller = nav.closest<HTMLElement>('.right-sidebar');
+    let current = -1;
+
+    const update = () => {
+      // current slide: the last one whose top is above 30% of the viewport
+      const line = window.innerHeight * 0.3;
+      let idx = 0;
+      bars.forEach((bar, i) => {
+        if (bar && bar.getBoundingClientRect().top <= line) idx = i;
+      });
+      if (idx === current) return;
+      current = idx;
+      items.forEach((li, i) => {
+        if (i === idx) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      const li = items[idx];
+      // tell the header (src/components/Header.astro) which slide is in view
+      document.dispatchEvent(new CustomEvent('slidechange', {
+        detail: { n: li.dataset.slide, title: li.querySelector('a')?.getAttribute('title') ?? '' },
+      }));
+      const num = li.querySelector<HTMLElement>('.num')!;
+      pointer.style.transform = `translateY(${li.offsetTop + num.offsetTop + num.offsetHeight / 2}px)`;
+      pointer.style.opacity = '1';
+      // keep the current item visible in the (scrollable) right column
+      if (scroller) {
+        const top = li.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+        if (top < 80 || top > scroller.clientHeight - 80) {
+          scroller.scrollTo({ top: scroller.scrollTop + top - scroller.clientHeight / 2, behavior: 'smooth' });
+        }
+      }
+    };
+
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; update(); });
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', () => { current = -1; schedule(); });
+    update();
+  }
+</script>
+
+<style>
+  .slide-timeline .track {
+    position: relative;
+  }
+  /* the vertical line, through the centre of the numbers */
+  .slide-timeline .track::before {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--sl-color-gray-5);
+  }
+  .slide-timeline ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .slide-timeline li {
+    margin: 0;
+  }
+  .slide-timeline a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.15rem 0;
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    font-size: var(--sl-text-xs);
+    line-height: 1.3;
+  }
+  .slide-timeline a:hover {
+    color: var(--sl-color-white);
+  }
+  /* circles stay centred on the line; deeper slides get smaller circles
+     and more indented titles, like the levels of a table of contents */
+  .slide-timeline .num {
+    --size: 1.7rem;
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    margin-inline: calc((1.7rem - var(--size)) / 2);
+    border-radius: 50%;
+    border: 2px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    font-size: 0.65rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .slide-timeline .text {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .slide-timeline li.level-1 .text {
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+  .slide-timeline li.level-2 .num {
+    --size: 1.3rem;
+    font-size: 0.55rem;
+    border-width: 1.5px;
+  }
+  .slide-timeline li.level-2 .text { padding-inline-start: 0.6rem; }
+  .slide-timeline li.level-3 .num {
+    --size: 1.15rem;
+    font-size: 0.5rem;
+    border-width: 1.5px;
+  }
+  .slide-timeline li.level-3 .text { padding-inline-start: 1.2rem; }
+  .slide-timeline li.level-2 a,
+  .slide-timeline li.level-3 a { padding-block: 0.1rem; }
+  /* slides already passed */
+  .slide-timeline li:has(~ li[aria-current]) .num {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  /* current slide */
+  .slide-timeline li[aria-current] .num {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+  }
+  .slide-timeline li[aria-current] .text {
+    color: var(--sl-color-white);
+    font-weight: 600;
+  }
+  /* the pointer moving along the line */
+  .slide-timeline .pointer {
+    position: absolute;
+    left: -0.75rem;
+    top: -0.4rem;
+    width: 0;
+    height: 0;
+    border-top: 0.4rem solid transparent;
+    border-bottom: 0.4rem solid transparent;
+    border-left: 0.55rem solid var(--sl-color-accent);
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.2s;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide-timeline .pointer { transition: none; }
+  }
+</style>

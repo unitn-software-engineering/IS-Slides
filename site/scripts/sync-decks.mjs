@@ -104,17 +104,39 @@ function runnableDiv(attrs) {
   return `<div class="runnable" ${a}></div>`;
 }
 
+const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** A line of Markdown as short plain text (for slide titles in the timeline). */
+function plainText(line) {
+  const t = line
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')        // links
+    .replace(/<[^>]+>/g, '')                       // html
+    .replace(/^\s*(>\s*)*([-*+]|\d+\.)?\s*/, '')   // quote / list markers
+    .replace(/[*_`]/g, '')
+    .trim();
+  return t.length > 60 ? t.slice(0, 57).trimEnd() + '…' : t;
+}
+
 const cleanHeading = (s) => s.replace(/[*_`]/g, '').replace(/<[^>]+>/g, '').trim();
 
-async function convertDeck(dirName, source, outDir) {
+async function convertDeck(dirName, source, outDir, readme) {
   const deckDir = path.join(ROOT, dirName);
   const num = dirName.slice(0, 2);
   // drop the Marp front matter
   let body = source.replace(/\r\n/g, '\n');
+  let offset = 0; // lines of front matter, to map page lines back to the .md file
   if (body.startsWith('---')) {
     const end = body.indexOf('\n---', 3);
-    if (end > 0) body = body.slice(body.indexOf('\n', end + 1) + 1);
+    if (end > 0) {
+      const cut = body.indexOf('\n', end + 1) + 1;
+      offset = body.slice(0, cut).split('\n').length - 1;
+      body = body.slice(cut);
+    }
   }
+  // one bar per slide: number, link to the HTML slide, link to its lines on GitHub
+  const slides = [{ outIdx: 0, start: offset + 1, content: false }];
+  const blob = `https://github.com/${REPO}/blob/main/${dirName}/${readme}`;
 
   const lines = body.split('\n');
   const out = [];
@@ -152,7 +174,14 @@ async function convertDeck(dirName, source, outDir) {
     return result + line.slice(last);
   };
 
-  for (const line of lines) {
+  for (const [i, line] of lines.entries()) {
+    const srcLine = offset + i + 1;
+    if (!fence && !inComment && line.trim() && !/^-{3,}\s*$/.test(line) && !/^\s*<!--.*-->\s*$/.test(line)) {
+      const slide = slides[slides.length - 1];
+      slide.content = true;
+      // fallback title for the timeline: the first line of text of a slide without headings
+      if (!slide.text && !/^\s*(#|`{3}|~{3}|<)/.test(line)) slide.text = plainText(line);
+    }
     // ---- inside a code fence
     if (fence) {
       const t = line.replace(/^\s*(>\s?)*/, '').trim(); // fences may sit in a blockquote
@@ -231,6 +260,8 @@ async function convertDeck(dirName, source, outDir) {
       const text = cleanHeading(heading[2]);
       if (!title && heading[1] === '#') { title = text; continue; }
       lastHeading = text;
+      const slide = slides[slides.length - 1];
+      if (!slide.title) { slide.title = text; slide.level = Math.min(heading[1].length, 3); }
       out.push((heading[1].length < 6 ? '#' : '') + line);
       continue;
     }
@@ -238,10 +269,31 @@ async function convertDeck(dirName, source, outDir) {
     if (/^-{3,}\s*$/.test(line)) {
       if (out.length && out[out.length - 1].trim() !== '') out.push('');
       out.push('---');
+      slides[slides.length - 1].end = srcLine - 1;
+      slides.push({ outIdx: out.length, start: srcLine + 1, content: false });
       continue;
     }
 
     out.push(line.includes('![') ? await rewriteImages(line) : line);
+  }
+  slides[slides.length - 1].end = offset + lines.length;
+
+  // outline level of each slide (1 = `#`, 2 = `##`, 3 = deeper), as in a table of contents;
+  // the title slide is 1, slides without headings stay at the level of the previous one
+  let level = 1;
+  slides.forEach((sl, k) => { sl.level = k === 0 ? 1 : (sl.level ?? level); level = sl.level; });
+
+  // insert the bars from the last slide, so earlier indexes stay valid
+  for (let n = slides.length; n >= 1; n--) {
+    const { outIdx, start, end, content } = slides[n - 1];
+    // slide 1 is the title slide: its title is the deck title
+    const slideTitle = (n === 1 && title) || slides[n - 1].title || slides[n - 1].text || 'Image';
+    if (!content) continue; // empty slide (e.g. a commented-out one)
+    const bar =
+      `<div class="slide-bar" id="slide-${n}" data-title="${attr(slideTitle)}" data-level="${slides[n - 1].level}"><span>Slide ${n}</span>` +
+      `<a href="${BASE}/slides/${dirName}/index.html#${n}">view slide</a>` +
+      `<a href="${blob}?plain=1#L${start}-L${Math.max(start, end)}" title="Lines ${start}–${end} of ${dirName}/${readme}: use the pencil icon on GitHub to edit">edit on GitHub ↗</a></div>`;
+    out.splice(outIdx, 0, '', bar, '');
   }
 
   return { title: title ?? dirName, body: out.join('\n') };
@@ -275,7 +327,7 @@ export async function syncChapter(dirName) {
   await fs.rm(outDir, { recursive: true, force: true });
   await fs.mkdir(outDir, { recursive: true });
   const source = await fs.readFile(path.join(ROOT, dirName, readme), 'utf8');
-  const { title, body } = await convertDeck(dirName, source, outDir);
+  const { title, body } = await convertDeck(dirName, source, outDir, readme);
   const num = Number(dirName.slice(0, 2));
   const label = `${dirName.slice(0, 2)} · ${dirName.slice(3).replace(/([a-z])(?=[A-Z][a-z])/g, '$1 ').replace('Git Hub', 'GitHub')}`;
   const page = [
@@ -284,9 +336,10 @@ export async function syncChapter(dirName) {
     'sidebar:',
     `  order: ${num}`,
     `  label: ${JSON.stringify(label)}`,
+    `editUrl: https://github.com/${REPO}/edit/main/${dirName}/${readme}`,
     '---',
     '',
-    `[Slides](${BASE}/slides/${dirName}/index.html) · [Source on GitHub](https://github.com/${REPO}/tree/main/${dirName})`,
+    `[← All lessons](${BASE}/) · [Slides](${BASE}/slides/${dirName}/index.html) · [Source on GitHub](https://github.com/${REPO}/tree/main/${dirName})`,
     '',
     body,
   ].join('\n');
@@ -305,18 +358,47 @@ async function writeIndex() {
     const field = (k) => JSON.parse(page.match(new RegExp(`^\\s*${k}: (".*")$`, 'm'))[1]);
     chapters.push({ slug, title: field('title'), label: field('label') });
   }
+  // home page: the only way to pick a lesson (pages have no left sidebar, see src/routeData.ts)
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const BADGES = {
+    browser: 'runs in the browser', openapi: 'Swagger UI', node: 'StackBlitz', stackblitz: 'StackBlitz',
+    git: 'Git terminal', gitviz: 'Git visualizer', local: 'run locally',
+  };
+  const cards = [];
+  for (const c of chapters) {
+    const page = await fs.readFile(path.join(OUT_DOCS, `${c.slug}.md`), 'utf8');
+    const kinds = [...new Set([...page.matchAll(/data-run="([a-z]+)"/g)].map((m) => BADGES[m[1]]).filter(Boolean))];
+    const [num, name] = c.label.split(' · ');
+    cards.push(
+      `<a class="lesson" href="${BASE}/${c.slug}/"><span class="lesson-num">${esc(num)}</span>` +
+        `<span class="lesson-body"><span class="lesson-name">${esc(name)}</span><span class="lesson-title">${esc(c.title)}</span>` +
+        (kinds.length ? `<span class="lesson-tags">${kinds.map((k) => `<span>${esc(k)}</span>`).join('')}</span>` : '') +
+        '</span></a>',
+    );
+  }
   const index = [
     '---',
     'title: Software Engineering — Lab',
+    'template: splash',
+    'hero:',
+    '  title: Software Engineering — Lab',
+    '  tagline: Lab material of the Software Engineering course, University of Trento. Read each lesson, run its examples in the browser, or open the original slides.',
+    '  actions:',
+    `    - text: Start from lesson 00`,
+    `      link: ${BASE}/${chapters[0]?.slug ?? ''}/`,
+    '      icon: right-arrow',
+    '    - text: Source on GitHub',
+    `      link: https://github.com/${REPO}`,
+    '      icon: external',
+    '      variant: minimal',
     'sidebar:',
     '  order: -1',
     '  label: Home',
     '---',
     '',
-    'Lab material of the *Software Engineering* course, University of Trento.',
-    'Each chapter is generated from the slide deck: read it here, run the examples in the browser, or open the original slides.',
+    '## Lessons',
     '',
-    ...chapters.map((c) => `- [${c.label}](${BASE}/${c.slug}/) — ${c.title}`),
+    `<div class="lessons">${cards.join('')}</div>`,
     '',
   ].join('\n');
   await fs.writeFile(path.join(OUT_DOCS, 'index.md'), index);

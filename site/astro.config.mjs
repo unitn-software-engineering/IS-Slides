@@ -60,9 +60,13 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'IS · Software Engineering Lab',
+      customCss: ['./src/styles/custom.css'],
+      routeMiddleware: './src/routeData.ts',
       social: [{ icon: 'github', label: 'GitHub', href: `https://github.com/${REPO}` }],
       components: {
         MarkdownContent: './src/components/MarkdownContent.astro',
+        TableOfContents: './src/components/SlideTimeline.astro',
+        Header: './src/components/Header.astro',
       },
     }),
     svelte(),

@@ -294,7 +294,7 @@ How can we set the `DB_URL` env variable when we run the script?
 
 ---
 
-# dotenv
+## dotenv
 
 > https://www.npmjs.com/package/dotenv
 > `$ npm install dotenv`
@@ -318,8 +318,8 @@ Alternatively, with **preload** (Node.js --require (-r) command line option to p
 
 How to run: `npm run dev`
 
-#### package.json
 ```json
+// package.json
   "scripts": {
     "start": "node index.js",
     "dev": "node -r dotenv/config index.js" }, ...
@@ -336,8 +336,8 @@ What is *-r dotenv/config*? It is used to preload dotenv and expose variable fro
 - **express routers**
   - app/
 
-#### app/models/book.js
 ```javascript
+// app/models/book.js
 var mongoose = require('mongoose');
 var Schema = mongoose.Schema;
 
@@ -349,9 +349,8 @@ module.exports = mongoose.model('Book', new Schema({
 
 ---
 
-#### app/books.js
-
 ```javascript
+// app/books.js
 const Book = require('./models/book');
 
 router.get('', async (req, res) => {
@@ -375,9 +374,8 @@ router.post('', async (req, res) => {
 
 ---
 
-#### index.js
-
 ```javascript
+// index.js
 const app = require('./app/app.js');
 const mongoose = require('mongoose');
 
