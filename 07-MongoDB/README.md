@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'MongoDB'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **MongoDB and Mongoose**
@@ -135,17 +156,17 @@ run().catch(console.dir);
 2. Connect
     ```javascript
     import mongoose from 'mongoose';  // const mongoose = require('mongoose');
-    mongoose.connect('mongodb://localhost:27017/easylib');                                //
+    mongoose.connect('mongodb://localhost:27017/easylib');
     ```
 3. Create document
     ```javascript
     const Book = mongoose.model('Book', { name: String });
     const softwareEngineering = new Book({ name: 'Software Engineering' });
-    softwareEngineering.save().then(() => console.log('saved!'));                                //
+    softwareEngineering.save().then(() => console.log('saved!'));
     ```
 4. Query
     ```javascript
-    const books = await Book.find().exec();                                                    //
+    const books = await Book.find().exec();
     ```
 
 > [www.mongodb.com/docs/drivers/node/current/integrations/mongoose-get-started](https://www.mongodb.com/docs/drivers/node/current/integrations/mongoose-get-started/)
@@ -173,7 +194,7 @@ const bookSchema = new Schema({
 
 By default, Mongoose adds the `_id` property to your schemas as:
 ```javascript
-  _id: Schema.Types.ObjectId                                                                //
+  _id: Schema.Types.ObjectId
 ```
 
 ---

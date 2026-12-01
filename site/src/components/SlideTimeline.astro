@@ -19,7 +19,7 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
           {slides.map((s) => (
             <li data-slide={s.n} class={`level-${s.level}`}>
               <a href={`#slide-${s.n}`} title={s.title}>
-                <span class="num">{s.n}</span>
+                <span class="dot" />
                 <span class="text">{s.title}</span>
               </a>
             </li>
@@ -59,8 +59,9 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
       document.dispatchEvent(new CustomEvent('slidechange', {
         detail: { n: li.dataset.slide, title: li.querySelector('a')?.getAttribute('title') ?? '' },
       }));
-      const num = li.querySelector<HTMLElement>('.num')!;
-      pointer.style.transform = `translateY(${li.offsetTop + num.offsetTop + num.offsetHeight / 2}px)`;
+      const dot = li.querySelector<HTMLElement>('.dot')!;
+      pointer.textContent = li.dataset.slide ?? '';
+      pointer.style.transform = `translateY(${li.offsetTop + dot.offsetTop + dot.offsetHeight / 2}px) translateY(-50%)`;
       pointer.style.opacity = '1';
       // keep the current item visible in the (scrollable) right column
       if (scroller) {
@@ -84,33 +85,48 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
 </script>
 
 <style>
+  /* A tree of the slides: `#` slides on the main line, `##` branching off it,
+     `###` branching off their `##` slide. --x is the line a slide's dot sits on. */
+  .slide-timeline {
+    --line: var(--sl-color-gray-5);
+    --x1: 0.45rem;
+    --x2: 1.3rem;
+    --x3: 2.15rem;
+  }
+  /* room on the left for the floating tag with the current slide's number */
   .slide-timeline .track {
     position: relative;
+    padding-inline-start: 1.9rem;
   }
-  /* the vertical line, through the centre of the numbers */
-  .slide-timeline .track::before {
+  /* main line, through the `#` slides */
+  .slide-timeline ol::before {
     content: '';
     position: absolute;
-    left: 0.85rem;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    width: 2px;
-    background: var(--sl-color-gray-5);
+    left: var(--x1);
+    top: 0.6rem;
+    bottom: 0.6rem;
+    border-left: 1px solid var(--line);
   }
   .slide-timeline ol {
+    position: relative;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .slide-timeline li {
+    --x: var(--x1);
+    --size: 9px;
     margin: 0;
   }
+  .slide-timeline li.level-2 { --x: var(--x2); --size: 7px; }
+  .slide-timeline li.level-3 { --x: var(--x3); --size: 5px; }
+
   .slide-timeline a {
+    /* vertical centre of the first line of the title, where dot and branches sit */
+    --cy: calc(0.2rem + 0.65em);
     position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.15rem 0;
+    display: block;
+    padding: 0.2rem 0 0.2rem calc(var(--x) + 0.8rem);
     color: var(--sl-color-gray-3);
     text-decoration: none;
     font-size: var(--sl-text-xs);
@@ -118,26 +134,6 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
   }
   .slide-timeline a:hover {
     color: var(--sl-color-white);
-  }
-  /* circles stay centred on the line; deeper slides get smaller circles
-     and more indented titles, like the levels of a table of contents */
-  .slide-timeline .num {
-    --size: 1.7rem;
-    position: relative;
-    z-index: 1;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: var(--size);
-    height: var(--size);
-    margin-inline: calc((1.7rem - var(--size)) / 2);
-    border-radius: 50%;
-    border: 2px solid var(--sl-color-gray-5);
-    background: var(--sl-color-bg);
-    font-size: 0.65rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
   .slide-timeline .text {
     overflow: hidden;
@@ -149,50 +145,88 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
     font-weight: 600;
     color: var(--sl-color-gray-2);
   }
-  .slide-timeline li.level-2 .num {
-    --size: 1.3rem;
-    font-size: 0.55rem;
-    border-width: 1.5px;
+
+  /* branches: a horizontal segment from the parent's line to the dot */
+  .slide-timeline li.level-2 a::before,
+  .slide-timeline li.level-3 a::before {
+    content: '';
+    position: absolute;
+    top: var(--cy);
+    left: var(--x1);
+    width: calc(var(--x2) - var(--x1));
+    border-top: 1px solid var(--line);
   }
-  .slide-timeline li.level-2 .text { padding-inline-start: 0.6rem; }
-  .slide-timeline li.level-3 .num {
-    --size: 1.15rem;
-    font-size: 0.5rem;
-    border-width: 1.5px;
+  .slide-timeline li.level-3 a::before {
+    left: var(--x2);
+    width: calc(var(--x3) - var(--x2));
   }
-  .slide-timeline li.level-3 .text { padding-inline-start: 1.2rem; }
-  .slide-timeline li.level-2 a,
-  .slide-timeline li.level-3 a { padding-block: 0.1rem; }
+  /* the `##` line, from a `##` slide down through its `###` slides (└ at the last one) */
+  .slide-timeline li.level-2:has(+ li.level-3) a::after,
+  .slide-timeline li.level-3 a::after {
+    content: '';
+    position: absolute;
+    left: var(--x2);
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+  .slide-timeline li.level-2:has(+ li.level-3) a::after {
+    top: var(--cy);
+  }
+  .slide-timeline li.level-3:not(:has(+ li.level-3)) a::after {
+    bottom: auto;
+    height: var(--cy);
+  }
+
+  /* the dots */
+  .slide-timeline .dot {
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--x) - var(--size) / 2 + 0.5px);
+    top: calc(var(--cy) - var(--size) / 2 + 0.5px);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--sl-color-gray-4);
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
   /* slides already passed */
-  .slide-timeline li:has(~ li[aria-current]) .num {
-    border-color: var(--sl-color-accent);
-    color: var(--sl-color-accent-high);
+  .slide-timeline li:has(~ li[aria-current]) .dot {
+    background: var(--sl-color-accent);
   }
   /* current slide */
-  .slide-timeline li[aria-current] .num {
-    border-color: var(--sl-color-accent);
+  .slide-timeline li[aria-current] .dot {
     background: var(--sl-color-accent);
-    color: var(--sl-color-black);
+    transform: scale(1.4);
+    box-shadow: 0 0 0 3px var(--sl-color-accent-low);
   }
   .slide-timeline li[aria-current] .text {
     color: var(--sl-color-white);
     font-weight: 600;
   }
-  /* the pointer moving along the line */
+
+  /* floating tag with the current slide's number, moving along the left edge */
   .slide-timeline .pointer {
     position: absolute;
-    left: -0.75rem;
-    top: -0.4rem;
-    width: 0;
-    height: 0;
-    border-top: 0.4rem solid transparent;
-    border-bottom: 0.4rem solid transparent;
-    border-left: 0.55rem solid var(--sl-color-accent);
+    /* ends just before the main line */
+    right: calc(100% - 1.9rem - var(--x1) + 0.55rem);
+    top: 0;
+    min-width: 1.5rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.6rem;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
     opacity: 0;
     transition: transform 0.25s ease, opacity 0.2s;
     pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .slide-timeline .pointer { transition: none; }
+    .slide-timeline .pointer,
+    .slide-timeline .dot { transition: none; }
   }
 </style>

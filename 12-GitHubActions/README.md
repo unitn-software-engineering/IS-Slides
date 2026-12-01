@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'Continuous Integration - Continuous Deployment'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Continuous Integration & Deployment**

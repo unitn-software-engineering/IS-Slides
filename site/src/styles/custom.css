@@ -73,3 +73,12 @@
     width: auto;
   }
 }
+
+/* Code blocks a bit smaller than the text (the slides shrink long code to fit) */
+.sl-markdown-content .expressive-code {
+  --ec-codeFontSize: 0.8rem;
+}
+.sl-markdown-content .expressive-code pre,
+.sl-markdown-content .expressive-code pre > code {
+  font-size: 0.8rem;
+}

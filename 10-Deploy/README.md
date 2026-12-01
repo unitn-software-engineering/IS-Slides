@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'Deploying'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Deploying**
@@ -36,16 +57,18 @@ In today's class, we will see how to deploy your application on the cloud at `Re
 > IaaS vs PaaS: Che Differenza c’è? https://kinsta.com/it/blog/iaas-vs-paas/
 
 ---
+<!-- _class: small -->
 
 Nowadays we have a mix of statically-rendered web pages, web applications and services: **Software as a Service**, ***Platform as a Service***, ***Infrastructure as a Service***.
 
 ![w:800px](iaas-paas-saas-diagram.png)
 
 ---
+<!-- _class: small -->
 
 # Modern Web Application Architecture
 
-![w:850px](web-application-architechture-diagram.png)
+![h:420](web-application-architechture-diagram.png)
 
 > https://integrio.net/blog/modern-web-application-architecture
 
@@ -145,6 +168,7 @@ FRONTEND='./Frontend/dist'
 ```
 
 ---
+<!-- _class: small -->
 
 > ## Build and serve Vue app on *GitHubPages* pages.github.com
 > 

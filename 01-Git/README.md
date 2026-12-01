@@ -2,6 +2,26 @@
 theme: default
 _class: lead
 style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
   section.home {
     #font-size: 12pt;
   }
@@ -21,6 +41,7 @@ Software Engineering - Lab
 #### Marco Robol - marco.robol@unitn.it
 
 ---
+<!-- _class: small -->
 
 # Contents
 
@@ -187,6 +208,7 @@ Now it is time to **create a file** in your local folder then, with your favorit
 `git diff` What is in the working tree?
 
 ---
+<!-- _class: small -->
 
 ## The two stage commit: 1. Stage changes
 
@@ -200,6 +222,7 @@ First, `$ git add .` add your edits (tracked and untracked files) to the staging
 `git diff HEAD` What is in both working tree and staging area?
 
 ---
+<!-- _class: small -->
 
 ### The two stage commit: 2. Commit
 
@@ -368,10 +391,11 @@ If you want to ignore a file that you've committed in the past, you'll need to d
 You can omit the --cached option if you want to delete the file from both the repository and your local file system.
 
 ---
+<!-- _class: small -->
 
 ### Recap
 
-![w:900](recap.jpg)
+![h:500](recap.jpg)
 
 ---
 
@@ -714,6 +738,7 @@ $ git apply my_patch_file.patch
 > https://www.specbee.com/blogs/how-create-and-apply-patch-git-diff-and-git-apply-commands-your-drupal-website
 
 ---
+<!-- _class: small -->
 
 ## Hands-on
 

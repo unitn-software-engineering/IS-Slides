@@ -90,7 +90,7 @@ La specifica torna centrale con gli agenti: **non ricorda** le sessioni preceden
 
 <!-- _class: small -->
 
-# 🔄 Il ciclo
+## 🔄 Il ciclo
 
 ```
  0. Prima         D1: RF ──► Use Case ──► US + AC + SP ──► Product Backlog (Issue)
@@ -110,7 +110,7 @@ La specifica torna centrale con gli agenti: **non ricorda** le sessioni preceden
 
 <!-- _class: section -->
 
-# 🎲 La trappola del Vibe Coding
+## 🎲 La trappola del Vibe Coding
 
 > *Vibe coding* (A. Karpathy, 2025): descrivi cosa vuoi a un agente, accetti il codice senza leggerlo, procedi finché funziona. Ottimo per prototipi; **non scala** quando il progetto deve durare.
 
@@ -118,7 +118,7 @@ La specifica torna centrale con gli agenti: **non ricorda** le sessioni preceden
 
 <!-- _class: small -->
 
-# 🎲 Vibe Coding
+### 🎲 Vibe Coding
 
 Su un repository di prova, **senza alcun documento**:
 
@@ -153,7 +153,7 @@ Requisiti, Use Case e User Story
 
 <!-- _class: small -->
 
-# 📋 RF3 – Consultazione del catalogo
+## 📋 RF3 – Consultazione del catalogo
 
 ![bg right:42% fit](img/lez8-p22.png)
 
@@ -170,7 +170,7 @@ Gli altri requisiti funzionali di EasyLib:
 
 <!-- _class: small -->
 
-# 🎭 Dagli Use Case alle User Story
+## 🎭 Dagli Use Case alle User Story
 
 ![w:1000](img/lez6-p55-uc-seq.png)
 
@@ -182,7 +182,7 @@ Ogni Use Case del D1 genera una o più **User Story**: da *Ricercare libri* (UC-
 
 <!-- _class: code -->
 
-# 🌳 EasyLib: da RF a Use Case a User Story
+## 🌳 EasyLib: da RF a Use Case a User Story
 
 ```
 EasyLib/
@@ -206,7 +206,7 @@ RF2, RF5, RF6 e RF7 restano nel D1, fuori da questo percorso. Priorità, stime e
 
 <!-- _class: section -->
 
-# 🧰 Prima dello sprint
+## 🧰 Prima dello sprint
 
 ## Ruoli, Product Backlog, repository e accordi del team
 
@@ -216,7 +216,7 @@ Si fa una volta, prima del primo sprint
 
 <!-- _class: small -->
 
-# 👥 Ruoli nello sprint
+## 👥 Ruoli nello sprint
 
 | Ruolo | Chi | Cosa fa |
 |---|---|---|
@@ -231,7 +231,7 @@ Si fa una volta, prima del primo sprint
 
 <!-- _class: section -->
 
-# 📋 Product Backlog
+## 📋 Product Backlog
 
 ## A cura del Product Owner
 
@@ -241,7 +241,7 @@ Per ora il backlog è quello del **D1** (PDF): nessuno strumento, nessun file ne
 
 <!-- _class: small -->
 
-## 📋 Product Backlog 1/2
+📋 Product Backlog 1/2
 
 ### 🗂️ Le US del D1, ordinate per valore
 
@@ -260,7 +260,7 @@ Il backlog è un **indice**: priorità **ordinata per valore** (Product Owner), 
 
 <!-- _class: code -->
 
-## 📋 Product Backlog 2/2
+📋 Product Backlog 2/2
 
 ### 📇 La scheda di US-01 (dal D1)
 
@@ -406,7 +406,7 @@ Inizio sprint → US-01 code first → US-02 test first, con Issue → fine spri
 
 ---
 
-# 🎯 Lezione 1 – Obiettivo
+## 🎯 Lezione 1 – Obiettivo
 
 Simulare **un intero sprint** su EasyLib, toccando con mano ogni decisione e l'ordine in cui va presa.
 
@@ -434,7 +434,7 @@ Ruoli, Product Backlog e repo sono già pronti (sezione precedente). Due US, due
 
 <!-- _class: section -->
 
-# 🏁 Inizio sprint
+## 🏁 Inizio sprint
 
 ## Cosa facciamo in questo sprint?
 
@@ -442,9 +442,10 @@ Refinement → Sprint Planning → Sprint Backlog
 
 ---
 
-<!-- _header: '' -->
 <!-- _paginate: false -->
 <!-- _footer: 'Fonte: P. Giorgini, Ingegneria del Software 2026, lez. 8 pp.4, 6' -->
+
+## Quando e come scrivere le User Stories?
 
 ![bg 88%](img/lez8-p6.png)
 ![bg 88%](img/lez8-p4.png)
@@ -453,7 +454,7 @@ Refinement → Sprint Planning → Sprint Backlog
 
 <!-- _class: small -->
 
-### 🔍 Refinement della US
+## 🔍 Refinement della US
 
 **Prima dello Sprint Planning** il team, con il **Product Owner**, riprende la scheda di US-01 e la rende *pronta*:
 
@@ -561,7 +562,7 @@ Branch → task → PR → review → merge
 
 <!-- _class: small -->
 
-# 🧱 US-01-T1 – modello e dati di prova
+## 🧱 US-01-T1 – modello e dati di prova
 
 `git switch main && git pull && git switch -c feature/us-01`, poi i task **in ordine**, un prompt ciascuno:
 
@@ -586,7 +587,7 @@ Solo questo task: niente route, niente test, nessuna nuova dipendenza.
 
 <!-- _class: code -->
 
-# 🧱 US-01-T2 – route di ricerca
+## 🧱 US-01-T2 – route di ricerca
 
 Il prompt per **T2** porta con sé US e **AC**, copiati dalla lavagna: è qui che stanno le regole della ricerca.
 
@@ -615,7 +616,7 @@ non aggiungere dipendenze.
 
 <!-- _class: small -->
 
-# 🧱 US-01-T3 – registrazione e prova manuale
+## 🧱 US-01-T3 – registrazione e prova manuale
 
 ```
 Contesto — EasyLib, Express. Esiste app/books.js con un router Express
@@ -667,7 +668,7 @@ Già scrivere la PR fa emergere il buco: AC-04 e AC-05 **non sono verificati**, 
 
 <!-- _class: code -->
 
-# 📄 La DoD come template della PR
+## 📄 La DoD come template della PR
 
 Scritta nel repo, il team la ritrova **ogni volta** che apre una pull request:
 
@@ -695,7 +696,7 @@ La DoR, per ora, è una checklist che il team ripassa a voce nel refinement.
 
 <!-- _class: small -->
 
-# 💬 US-01 – Review
+## 💬 US-01 – Review
 
 Un compagno legge il diff. Prima domanda: *"dove sono scritti gli AC?"* → nella foto della lavagna. Poi il commento:
 
@@ -712,7 +713,7 @@ Lo sviluppatore corregge **sullo stesso branch**:
 
 <!-- _class: small -->
 
-# ✅ US-01 – Merge
+## ✅ US-01 – Merge
 
 Si fa merge **solo se** la PR rispetta la **Definition of Done**:
 
@@ -742,7 +743,7 @@ Issue → branch → test → codice → PR → review → merge
 
 <!-- _class: code -->
 
-# 📌 La Issue: un posto per US, AC e decisioni
+## 📌 La Issue: un posto per US, AC e decisioni
 
 Il team aggiunge un **template di Issue** con la DoR, e il PO crea la Issue di US-02 nella milestone **Sprint 1**:
 
@@ -768,7 +769,7 @@ Riferimenti: RF.., UC.. · Stima: .. SP · Dipende da: ..
 
 <!-- _class: code -->
 
-# 🔴 Issue #2 – US-02 Login operatore
+## 🔴 Issue #2 – US-02 Login operatore
 
 ```markdown
 # US-02 – Login operatore                       (Issue #2 · milestone Sprint 1)
@@ -800,7 +801,7 @@ Riferimenti: RF1 · Stima: 3 SP · Dipende da: –
 
 <!-- _class: small -->
 
-# 🔴 Ciclo TDD su US-02
+## 🔴 Ciclo TDD su US-02
 
 Ci si **assegna** la Issue #2 e si apre il branch: `git switch main && git pull && git switch -c feature/us-02`
 
@@ -814,7 +815,7 @@ Il runner c'è già (installato nella review di US-01). Questa volta si usa **pr
 
 <!-- _class: small -->
 
-# 🔴 Task di US-02: prima i test
+## 🔴 Task di US-02: prima i test
 
 | Task | Cosa | Dipende da | Commit |
 |---|---|---|---|
@@ -891,7 +892,7 @@ describe('US-02 Login operatore', () => {
 
 <!-- _class: code -->
 
-# 💻 US-02-T1…T3 – Dal rosso al verde
+## 💻 US-02-T1…T3 – Dal rosso al verde
 
 Un prompt per task, con un obiettivo **verificabile**. Dopo ogni task: `npm test`, **leggi** il diff, commit.
 
@@ -918,7 +919,7 @@ protetta, registrata in index.js. Obiettivo: far passare AC-US02-03.
 
 <!-- _class: code -->
 
-# 🔀 US-02 – Pull request, review, merge
+## 🔀 US-02 – Pull request, review, merge
 
 ```markdown
 ## US
@@ -1042,7 +1043,7 @@ Gli stessi passi, artefatti generati in dialogo, approvati da te
 
 <!-- _class: small -->
 
-# 🔗 Tra le due lezioni
+## 🔗 Tra le due lezioni
 
 La Lezione 1 chiude lo **sprint 1**; lo **sprint 2**, con lo stesso processo, aggiunge il prestito:
 
@@ -1064,11 +1065,13 @@ Ora partiamo con **US-04 – Registrare una restituzione** (RF4, UC-05), che ha 
 <!-- _paginate: false -->
 <!-- _footer: 'Fonte: P. Giorgini, Ingegneria del Software 2026, lez. 8 p.23' -->
 
+## US-04 – Registrare una restituzione
+
 ![bg 70%](img/lez8-p23.png)
 
 ---
 
-# 🎯 Lezione 2 – Obiettivo
+## 🎯 Lezione 2 – Obiettivo
 
 Ripetere i passi della Lezione 1 su **US-04 – Registrare una restituzione** (RF4, UC-05), ma con gli artefatti intermedi generati da OpenCode.
 
@@ -1088,10 +1091,10 @@ Ogni artefatto ha un **gate**: lo approvi, lo committi, poi passi al successivo.
 <!-- _class: code -->
 <!-- _footer: 'Fonte: P. Giorgini, Ingegneria del Software 2026, lez. 6 pp.5, 7, 55 e lez. 8 pp.22-23' -->
 
-## 📄 0. D1 EasyLib – estratto per il prompt
+# 📥 0. Portare il contesto nel repo - dal D1
 
 ```markdown
-# D1 EasyLib — estratto
+# D1 EasyLib — estratto per il prompt
 
 ## Attori
 - Utente biblioteca (studente registrato)
@@ -1123,7 +1126,7 @@ Ogni artefatto ha un **gate**: lo approvi, lo committi, poi passi al successivo.
 
 <!-- _class: small -->
 
-# 📥 0. Portare il contesto nel repo
+## 📥 0. Portare il contesto nel repo - A `requirements.md`
 
 Un agente legge **i file del repo**, non il PDF né le Issue. Il primo passo della Lezione 2 è portare dentro ciò che in Lezione 1 stava fuori:
 
@@ -1203,7 +1206,7 @@ git commit -m "docs: add AGENTS.md"
 
 <!-- _class: code -->
 
-# AGENTS.md – output generato
+## AGENTS.md – output generato
 
 ```markdown
 # EasyLib — contesto per OpenCode
@@ -1278,8 +1281,9 @@ Vue 3 + Vite (frontend), Jest + Supertest (test).
 ---
 
 <!-- _class: code -->
+<style scoped>pre, pre > code { font-size: 14px !important; }</style>
 
-# specs/gestione-prestiti/intent.md – output
+## specs/gestione-prestiti/intent.md – output
 
 ```markdown
 # Intent: Gestione prestiti
@@ -1336,7 +1340,7 @@ La specifica deve includere:
 
 <!-- _class: code -->
 
-# spec.md – endpoint, modello, scenari
+## spec.md – endpoint, modello, scenari
 
 ```markdown
 # Spec: US-04 Registrare una restituzione  (RF1, RF4, UC-05)
@@ -1365,7 +1369,7 @@ Il documento non viene eliminato (storico, RF4).
 
 ---
 
-# spec.md – ⚠ Aree di concern
+## spec.md – ⚠ Aree di concern
 
 ```markdown
 1. Autorizzazione: AC-US04-05 richiede un operatore, ma tokenChecker
@@ -1418,7 +1422,7 @@ In **plan mode** l'agente ragiona e propone, ma **non modifica** il codice.
 
 <!-- _class: code -->
 
-# plan.md – output generato
+## plan.md – output generato
 
 ```markdown
 # Piano: US-04 Registrare una restituzione
@@ -1448,7 +1452,7 @@ Il controllo del ruolo operatore è fuori scope: vedi spec.md, concern #1.
 
 <!-- _class: small -->
 
-# ✋ plan.md – la correzione umana
+## ✋ plan.md – la correzione umana
 
 Il piano generato mette i **test dopo** il codice. ❌
 
@@ -1529,7 +1533,7 @@ Il flusso viene orchestrato, i gate umani restano dove servono
 
 ---
 
-# 🏭 Da *AI-supported* a *AI-native*
+## 🏭 Da *AI-supported* a *AI-native*
 
 Fino ad ora il lavoro **passa sempre da te**: scrivi o approvi ogni artefatto, lanci ogni comando, leggi ogni diff.
 
@@ -1546,7 +1550,7 @@ Con AI-native:
 
 <!-- _class: small -->
 
-# 🤖 OpenCode lungo tutto il ciclo
+## 🤖 OpenCode lungo tutto il ciclo
 
 Gli stessi passi delle Lezioni 1 e 2, ma eseguiti dall'agente. Tu intervieni ai **gate**:
 
@@ -1564,7 +1568,7 @@ Gli stessi passi delle Lezioni 1 e 2, ma eseguiti dall'agente. Tu intervieni ai 
 
 <!-- _class: small -->
 
-# 🏛️ Caso reale: D1 IS 2026
+## 🏛️ Caso reale: D1 IS 2026
 
 Sistema multi-agente che produce e mantiene il **D1** (Requirements Engineering).
 
@@ -1584,7 +1588,7 @@ Requirements ──► Use Cases ──► User Stories ──► Acceptance Cri
 
 <!-- _class: code -->
 
-# 🗂️ Struttura di riferimento completa
+## 🗂️ Struttura di riferimento completa
 
 ```
 .

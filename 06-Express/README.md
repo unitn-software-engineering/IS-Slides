@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'Implementing WebAPIs with Express.js'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Implementing WebAPIs with Express.js**
@@ -62,7 +83,7 @@ router.get('', async (req, res) => {
 >   console.log(request.url);
 >   response.end('Hello World!');
 > }
->                                                                                         //
+>
 > var server = http.createServer(requestHandler);
 > server.listen(port);
 > ```
@@ -85,7 +106,7 @@ var app = express();
 app.get('/', function(req, res){ 
   res.send('Hello World!');
 });
-                                                                                        //
+
 app.listen(port, function() {
   console.log('Server running on port ', 3000);
 });
@@ -127,7 +148,7 @@ app.get('/books/:id', function(req, res){
 app.post('/books', function(req, res){ 
   console.log(req.headers)
   console.log(req.params)
-  // res.status(201).send('New book created!');                                     //
+  // res.status(201).send('New book created!');
 });
 ```
 
@@ -165,12 +186,12 @@ res.status(200).send('text')
 // json
 res.json({ user: 'tobi' })
 // file
-res.sendFile('/absolute/path/to/404.png')                                  //
+res.sendFile('/absolute/path/to/404.png')
 ```
 
 **Location header** - In RESTful APIs, a POST request should respond with an HTTP header 'Location' with a link to the newly created resource:
 ```javascript
-app.post('/api/products', function (req, res) {                                       //
+app.post('/api/products', function (req, res) {
   res.location("/api/products/" + product.id);
 }
 ```
@@ -206,10 +227,11 @@ Play with Postman, submit example requests and analyse what arrives to the serve
 <!-- run: stackblitz path=06-Express/myproject -->
 
 ---
+<!-- _class: small -->
 
 # What are middlewares, and how do they work? ...
 
-![w:1200](middlewares.png)
+![h:450](middlewares.png)
 > Figure by [hannahhoward](https://gist.github.com/hannahhoward/fe639ca2f6e95eaf0ede34a218e948f9)
 
 ---
@@ -222,7 +244,7 @@ Manually would require to: 1) Check requested URL, 2) Read the file, 3) Set resp
 ```javascript
 var express = require('express');
 var app = express();
-                                                                                          //
+
 // Serving static files
 app.use(express.static('public'));
 
@@ -288,6 +310,7 @@ Web service for the management of book lendings to students.
 marco.robol@unitn.it
 
 ---
+<!-- _class: small -->
 
 # [swagger-jsdoc](https://www.npmjs.com/package/swagger-jsdoc)
 

@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'RESTful WebAPIs'
 footer: 'Marco Robol - Trento, 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Intro to Web 2.0 and RESTful WebAPIs**
@@ -54,10 +75,11 @@ Initially presented as *AJAX* (Asynchronous JavaScript and XML), is the idea of 
 ![bg 50%](ajax-client-server.png)
 
 ---
+<!-- _class: small -->
 
 # Modern Web Application Architecture
 
-![w:850px](web-application-architechture-diagram.png)
+![h:420](web-application-architechture-diagram.png)
 
 > https://integrio.net/blog/modern-web-application-architecture
 
@@ -131,6 +153,7 @@ CRUD operations are mapped to the standard HTTP verbs.
 > https://www.restapitutorial.com/introduction/httpmethods
 
 ---
+<!-- _class: small -->
 
 ### Operations
 

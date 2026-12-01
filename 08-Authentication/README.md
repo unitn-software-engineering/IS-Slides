@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'Authentication'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Authentication**
@@ -16,6 +37,7 @@ Software Engineering - Lab
 #### Marco Robol - marco.robol@unitn.it
 
 ---
+<!-- _class: small -->
 
 # Contents
 
@@ -46,6 +68,7 @@ Stateless interaction means: **no sessions**! To implement access control, we sh
 > https://blog.restcase.com/4-most-used-rest-api-authentication-methods/
 
 ---
+<!-- _class: small -->
 
 ![w:1200](traditionalVsTokenBasedAuthentication.jpg)
 
@@ -80,6 +103,7 @@ Play with JSON Web Tokens at [jwt.io](https://jwt.io/)
 > https://www.wallarm.com/what/token-based-authentication
 
 ---
+<!-- _class: small -->
 
 # Let's try authenticate on EasyLib RESTful token-based authentication
 
@@ -96,6 +120,7 @@ Play with JSON Web Tokens at [jwt.io](https://jwt.io/)
 - Try this at https://easy-lib.onrender.com/api/v1/booklendings
 
 ---
+<!-- _class: small -->
 
 ![w:500](TokenBasedAuthentication.png)
 
@@ -158,6 +183,7 @@ Locally, we need to set our `SUPER_SECRET` system variable before running our ap
 <!-- run: stackblitz path=08-Authentication/token-generator -->
 
 ---
+<!-- _class: small -->
 
 # Dotenv - www.npmjs.com/package/dotenv
 
@@ -289,6 +315,7 @@ The Client ID is **public** (it is in the frontend); the client secret is **not 
 > https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid
 
 ---
+<!-- _class: small -->
 
 <style scoped>pre { font-size: 19px; }</style>
 
@@ -395,6 +422,7 @@ async function verify(googleToken) {
 > https://developers.google.com/identity/gsi/web/guides/verify-google-id-token#node.js
 
 ---
+<!-- _class: code -->
 
 <style scoped>pre { font-size: 18px; }</style>
 

@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'Frontend'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Frontend**
@@ -54,6 +75,7 @@ Software Engineering - Lab
 **TODO**: Now add a *subtitle*, make 'books' **bold**, and modify the list into a `<table>`.
 
 ---
+<!-- _class: small -->
 
 ## Styling with CSS
 
@@ -155,6 +177,7 @@ A utility-first CSS framework packed with classes like flex, `pt-4`, `text-cente
 **TODO**: Set `h1` background color to black, make it larger as text, and text to white.
 
 ---
+<!-- _class: small -->
 
 ## [`daisyUI`](https://daisyui.com/) A component library for Tailwind CSS
 
@@ -190,6 +213,7 @@ A utility-first CSS framework packed with classes like flex, `pt-4`, `text-cente
 **TODO**: Add a DaisyUI dropdown menu to the navbar!
 
 ---
+<!-- _class: small -->
 
 ## Responsive Design with `tailwindcss`
 
@@ -307,6 +331,7 @@ else
 <!-- run: browser file=09-Frontend/Fetch/fetch.html -->
 
 ---
+<!-- _class: small -->
 
 **TODO**: Now, try access the APIs from your project backend!
 
@@ -628,6 +653,7 @@ const todos = ref([
 > https://vuejs.org/tutorial/#step-7
 
 ---
+<!-- _class: small -->
 
 ## Using Vue Single File Components (SFCs) (With Build Tools)
 
@@ -648,6 +674,7 @@ const todos = ref([
 **TODO**: Run this to create a Vue project! Discuss about the structure and the build process.
 
 ---
+<!-- _class: small -->
 
 ## Install **tailwindcss** and **DaisyUI** with `npm`
 
@@ -778,6 +805,7 @@ import Login from '@/components/Login.vue'
 ```
 
 ---
+<!-- _class: code -->
 
 ## `EasyLibVue\src\components\Login.vue`
 
@@ -888,6 +916,7 @@ import BooklendingsTable from '@/components/BooklendingsTable.vue'
 ```
 
 ---
+<!-- _class: small -->
 
 ## `EasyLibVue\src\components\BooklendingsTable.vue`
 

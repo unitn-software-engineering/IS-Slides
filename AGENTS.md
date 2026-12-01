@@ -28,8 +28,9 @@ NN-Nome/
 ## Convenzioni Marp
 
 - Front matter: `marp: true`, `theme: default`, `paginate: true`, `header`, `footer`.
-- Classi di slide definite nello `style:` del capitolo 00:
-  - `<!-- _class: section -->` slide di sezione (centrata)
+- Codice: font più piccolo nello `style:` di ogni deck (16px, `line-height` 1.25). Non usare il vecchio trucco di allungare le righe con spazi e `//` vuoti per far rimpicciolire il codice a Marp.
+- Classi di slide definite nello `style:` di ogni deck (`small` e `code`; il capitolo 00 ha valori propri e anche `section`):
+  - `<!-- _class: section -->` slide di sezione (centrata, solo capitolo 00)
   - `<!-- _class: small -->` testo più piccolo
   - `<!-- _class: code -->` per slide con blocchi di codice lunghi
 - Screenshot a pagina intera: `![bg 88%](img/…)` con `<!-- _header: '' -->`, `<!-- _paginate: false -->`.

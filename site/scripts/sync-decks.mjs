@@ -26,7 +26,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { BASE, REPO } from '../site.config.mjs';
+import { AUTHOR, BASE, REPO } from '../site.config.mjs';
 
 const run = promisify(execFile);
 const SITE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -187,7 +187,14 @@ async function convertDeck(dirName, source, outDir, readme) {
     if (fence) {
       const t = line.replace(/^\s*(>\s?)*/, '').trim(); // fences may sit in a blockquote
       const closes = t.length >= fence.len && t === fence.char.repeat(t.length);
-      if (!closes) { fence.code.push(line); out.push(line); continue; }
+      if (!closes) {
+        // Marp trick: spaces and an empty `//` at the end of a line widen the block so that
+        // Marp shrinks its font; on the site it only adds horizontal scrolling
+        const clean = line.replace(/\s{4,}\/\/\s*$/, '').replace(/^(\s*>)\s*\/\/\s*$/, '$1');
+        fence.code.push(clean);
+        out.push(clean);
+        continue;
+      }
       out.push(line);
       if (fence.run) {
         const { type, opts } = fence.run;
@@ -285,7 +292,9 @@ async function convertDeck(dirName, source, outDir, readme) {
   // outline level of each slide (1 = `#`, 2 = `##`, 3 = deeper), as in a table of contents;
   // the title slide is 1, slides without headings stay at the level of the previous one
   let level = 1;
-  slides.forEach((sl, k) => { sl.level = k === 0 ? 1 : (sl.level ?? level); level = sl.level; });
+  // a level is never more than one below the previous slide (a `###` right after a `#`
+  // becomes 2), so that the timeline draws a tree without gaps
+  slides.forEach((sl, k) => { sl.level = k === 0 ? 1 : Math.min(sl.level ?? level, level + 1); level = sl.level; });
 
   // insert the bars from the last slide, so earlier indexes stay valid
   for (let n = slides.length; n >= 1; n--) {
@@ -386,7 +395,7 @@ async function writeIndex() {
     'template: splash',
     'hero:',
     '  title: Software Engineering — Lab',
-    '  tagline: Lab material of the Software Engineering course, University of Trento. Read each lesson, run its examples in the browser, or open the original slides.',
+    `  tagline: Lab material of the Software Engineering course, University of Trento. Read each lesson, run its examples in the browser, or open the original slides. Site by ${AUTHOR}.`,
     '  actions:',
     `    - text: Start from lesson 00`,
     `      link: ${BASE}/${chapters[0]?.slug ?? ''}/`,

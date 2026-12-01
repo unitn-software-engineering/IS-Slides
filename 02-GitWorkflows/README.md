@@ -2,6 +2,26 @@
 theme: default
 _class: lead
 style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
   section.home {
     #font-size: 12pt;
   }
@@ -21,6 +41,7 @@ Software Engineering - Lab
 #### Marco Robol - marco.robol@unitn.it
 
 ---
+<!-- _class: small -->
 
 # Contents
 
@@ -75,8 +96,9 @@ The Gitflow Workflow defines a strict branching model designed around the projec
 This workflow doesn’t add any new concepts or commands beyond what’s required for the ​Feature Branch Workflow​. Instead, it assigns very specific roles to different branches and defines how and when they should interact. In addition to feature branches, it uses individual branches for preparing, maintaining, and recording releases.
 
 ---
+<!-- _class: small -->
 
-![w:900](gitFlow.png)
+![h:560](gitFlow.png)
 
 ---
 
@@ -143,6 +165,7 @@ In GitHub, you will use issues to record and discuss ideas, enhancements, tasks,
 4. Click the **`Submit new issue`** button to open your issue.
 
 ---
+<!-- _class: small -->
 
 ### Using Markdown
 GitHub uses a syntax called **Markdown** to help you add basic text formatting to Issues, Pull Requests, and files with the .md extension. Commonly used Markdown syntax:
@@ -175,6 +198,7 @@ Earlier you created an **issue** about the file you would like to edit. Let's **
     1. Assign to yourself (and select a reviewer) and click **`Create pull request`**
 
 ---
+<!-- _class: small -->
 
 ## Code review
 
@@ -205,6 +229,7 @@ Many project teams have established rules about who should merge a pull request:
 1. In **Issues** tab, confirm your original issue has been closed
 
 ---
+<!-- _class: small -->
 
 ## Activity on the project
 

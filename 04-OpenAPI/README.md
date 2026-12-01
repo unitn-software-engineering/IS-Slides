@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: 'OpenAPI'
 footer: 'Marco Robol - Trento, 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Designing and Documenting RESTful APIs with OpenAPI Specification Language**
@@ -16,6 +37,7 @@ Software Engineering - Lab
 #### Marco Robol - marco.robol@unitn.it
 
 ---
+<!-- _class: small -->
 
 # OpenAPI Specification Language
 
@@ -31,6 +53,7 @@ Use the following tools to document and test your APIs:
 > Check out EasyLib APIs documentation at https://easylib.docs.apiary.io/# or https://app.swaggerhub.com/apis/IS-unitn/EasyLib/1
 
 ---
+<!-- _class: code -->
 
 ## Basic Structure
 
@@ -220,6 +243,7 @@ paths:
 ```
 
 ---
+<!-- _class: small -->
 
 # Components Section
 

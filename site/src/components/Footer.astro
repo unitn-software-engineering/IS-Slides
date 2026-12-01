@@ -1,0 +1,32 @@
+---
+// Starlight's footer (edit link, previous/next) plus author and licenses.
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { AUTHOR, REPO } from '../../site.config.mjs';
+
+const year = new Date().getFullYear();
+---
+
+<Default />
+<p class="credits">
+  © {year} {AUTHOR} · University of Trento ·
+  slides <a href={`https://github.com/${REPO}/blob/main/LICENSE-content`}>CC BY 4.0</a>,
+  code <a href={`https://github.com/${REPO}/blob/main/LICENSE`}>MIT</a> ·{' '}
+  <a href={`https://github.com/${REPO}`}>source on GitHub</a>
+</p>
+
+<style>
+  .credits {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-align: center;
+  }
+  .credits a {
+    color: inherit;
+  }
+  .credits a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

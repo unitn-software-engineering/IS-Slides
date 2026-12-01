@@ -7,6 +7,27 @@ marp: true
 backgroundImage: url('https://marp.app/assets/hero-background.svg')
 header: '01 - Introduction to Web2.0, Javascript and Node.js'
 footer: 'Marco Robol - University of Trento, A.Y. 2026/2027 - Software Engineering'
+style: |
+  section pre, section pre > code {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  section.small {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  section.small pre, section.small pre > code {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  section.code {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+  section.code pre, section.code pre > code {
+    font-size: 13px;
+    line-height: 1.15;
+  }
 ---
 
 # **Introduction to Web2.0, Javascript and Node.js**
@@ -64,6 +85,7 @@ Initially presented as *AJAX* (Asynchronous JavaScript and XML), is the idea of 
 ![bg 50%](ajax-client-server.png)
 
 ---
+<!-- _class: small -->
 
 # Web applications: Today
 
@@ -91,6 +113,7 @@ router.get('', async (req, res) => {
 ```
 
 ---
+<!-- _class: code -->
 
 ## Where are we headed? a frontend application
 
@@ -561,8 +584,9 @@ Note : A binary search searches by splitting an array into smaller and smaller c
 > https://www.w3resource.com/javascript-exercises/javascript-functions-exercises.php Es 18
 
 ---
+<!-- _class: small -->
 
-![height:650px](javascript-exercise-18.png)
+![h:570](javascript-exercise-18.png)
 
 ---
 
@@ -1000,6 +1024,7 @@ readPromisify('/file.md')
 ```
 
 ---
+<!-- _class: code -->
 
 # Handling errors within Promises
 
@@ -1038,6 +1063,7 @@ console.error("program ended");
 ```
 
 ---
+<!-- _class: small -->
 
 ## Asynch/await
 
@@ -1088,6 +1114,7 @@ async function asyncExample() {
 ```
 
 ---
+<!-- _class: small -->
 
 # Handling errors within async functions
 

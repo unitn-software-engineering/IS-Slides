@@ -4,7 +4,7 @@ import starlight from '@astrojs/starlight';
 import svelte from '@astrojs/svelte';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BASE, REPO, SITE } from './site.config.mjs';
+import { AUTHOR, BASE, REPO, SITE } from './site.config.mjs';
 
 const ISOLATED_PAGES = fileURLToPath(new URL('./src/generated/isolated-pages.json', import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
@@ -65,6 +65,7 @@ export default defineConfig({
     starlight({
       title: 'IS · Software Engineering Lab',
       customCss: ['./src/styles/custom.css'],
+      head: [{ tag: 'meta', attrs: { name: 'author', content: AUTHOR } }],
       routeMiddleware: './src/routeData.ts',
       // deck headings are shifted down one level (`#` → h2): show them all, down to `#####`
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 6 },
@@ -73,6 +74,7 @@ export default defineConfig({
         MarkdownContent: './src/components/MarkdownContent.astro',
         TableOfContents: './src/components/SlideTimeline.astro',
         Header: './src/components/Header.astro',
+        Footer: './src/components/Footer.astro',
       },
     }),
     svelte(),
