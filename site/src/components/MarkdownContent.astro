@@ -7,6 +7,77 @@ import SlideRail from './SlideRail.astro';
 <SlideRail />
 
 <script>
+  // Presentation mode: the wheel and the keys ← / → (PageUp / PageDown) move from
+  // slide to slide. Slides taller than the screen scroll normally up to their edge;
+  // scrollable elements inside a slide (code, terminals, iframes) keep the wheel.
+  const pages = [...document.querySelectorAll<HTMLElement>('.slide-page')];
+  if (pages.length) {
+    const top = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const go = (box: HTMLElement) => box.scrollIntoView({ behavior: smooth() });
+    // the next / previous slide whose start is below / above the top of the screen
+    const target = (dir: number) => {
+      const t = top();
+      return dir > 0
+        ? pages.find((p) => p.getBoundingClientRect().top > t + 4)
+        : [...pages].reverse().find((p) => p.getBoundingClientRect().top < t - 4);
+    };
+    const inside = () => pages.find((p) => { const r = p.getBoundingClientRect(); return r.top <= top() + 4 && r.bottom > top() + 4; });
+
+    addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select, [contenteditable], .gt')) return;
+      const dir = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+      if (!dir) return;
+      const box = target(dir);
+      if (!box) return;
+      e.preventDefault();
+      go(box);
+    });
+
+    const scrollsInside = (el: Element | null, dir: number) => {
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (el.matches('iframe')) return true;
+        const s = getComputedStyle(el);
+        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+          if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+        }
+      }
+      return false;
+    };
+    let lockUntil = 0;
+    let nativeUntil = 0; // a gesture still scrolling inside a tall slide
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || e.deltaY === 0) return;
+      const dir = Math.sign(e.deltaY);
+      if (scrollsInside(e.target as Element, dir)) return;
+      // a slide taller than the screen: scroll normally until its edge is visible
+      const box = inside();
+      if (box) {
+        const r = box.getBoundingClientRect();
+        if ((dir > 0 && r.bottom > innerHeight + 2) || (dir < 0 && r.top < top() - 4)) {
+          nativeUntil = performance.now() + 350;
+          return;
+        }
+      }
+      // the same gesture reached the slide's edge: stop there, the next gesture moves on
+      if (performance.now() < nativeUntil) {
+        e.preventDefault();
+        nativeUntil = performance.now() + 350;
+        return;
+      }
+      const next = target(dir);
+      if (!next) return; // before the first slide or after the last: the title and the footer
+      e.preventDefault();
+      if (performance.now() < lockUntil) return; // absorb trackpad inertia
+      lockUntil = performance.now() + 700;
+      go(next);
+    }, { passive: false });
+  }
+</script>
+
+<script>
   // Local development only: next to "edit on GitHub", a link that opens the
   // slide's line of the .md file in the editor. The click asks the dev server
   // (Vite's /__open-in-editor endpoint) to open it, which also works from VS Code's

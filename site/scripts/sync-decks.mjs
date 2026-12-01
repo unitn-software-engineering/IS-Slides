@@ -104,6 +104,32 @@ function runnableDiv(attrs) {
   return `<div class="runnable" ${a}></div>`;
 }
 
+/**
+ * Marp image sizes (`w:400`, `h:300px`, `width:50%`, `bg 88%`…) as a size on the site,
+ * proportional to the slide: on a 1280px slide the content is about 1140px wide, so
+ * 400px become 400/1140 of the slide box width (cqw units, see custom.css).
+ * The Markdown image stays as it is (Astro optimises it), wrapped in a sized span.
+ */
+function sizeImage(tokens, md) {
+  const slide = (v) => {
+    const [, n, unit] = v.match(/^([\d.]+)(px|%)?$/) ?? [];
+    if (!n) return null;
+    return unit === '%' ? `${n}%` : `calc(${n} * 100cqw / 1140)`;
+  };
+  let width = null;
+  let height = null;
+  for (const t of tokens) {
+    const kv = t.match(/^(w|width|h|height):(.+)$/);
+    if (kv) {
+      if (kv[1][0] === 'w') width = slide(kv[2]);
+      else height = slide(kv[2]);
+    } else if (/^\d+%$/.test(t) && tokens.includes('bg')) width = t; // bg 88%
+  }
+  if (height) return `<span class="mimg mimg-h" style="--h:${height}">${md}</span>`;
+  if (width) return `<span class="mimg" style="width:${width}">${md}</span>`;
+  return md;
+}
+
 const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** A line of Markdown as short plain text (for slide titles in the timeline). */
@@ -158,9 +184,11 @@ async function convertDeck(dirName, source, outDir, readme) {
     for (const m of line.matchAll(re)) {
       result += line.slice(last, m.index);
       last = m.index + m[0].length;
-      const alt = m[1].split(/\s+/).filter((t) => t && !MARP_IMAGE_KEYWORD.test(t)).join(' ');
+      const tokens = m[1].split(/\s+/).filter(Boolean);
+      const alt = tokens.filter((t) => !MARP_IMAGE_KEYWORD.test(t)).join(' ');
+      const sized = (md) => sizeImage(tokens, md);
       const url = m[2];
-      if (/^(https?:)?\/\//.test(url) || url.startsWith('data:')) { result += `![${alt}](${url})`; continue; }
+      if (/^(https?:)?\/\//.test(url) || url.startsWith('data:')) { result += sized(`![${alt}](${url})`); continue; }
       const abs = path.resolve(deckDir, decodeURI(url));
       if (!(await exists(abs))) { warn(`${dirName}: missing image ${url}`); continue; }
       let name = copied.get(abs);
@@ -169,7 +197,7 @@ async function convertDeck(dirName, source, outDir, readme) {
         await fs.copyFile(abs, path.join(outDir, name));
         copied.set(abs, name);
       }
-      result += `![${alt}](./${path.basename(outDir)}/${encodeURI(name)})`;
+      result += sized(`![${alt}](./${path.basename(outDir)}/${encodeURI(name)})`);
     }
     return result + line.slice(last);
   };
@@ -267,7 +295,13 @@ async function convertDeck(dirName, source, outDir, readme) {
     const heading = line.match(/^(#{1,6})\s+(.*)$/);
     if (heading) {
       const text = cleanHeading(heading[2]);
-      if (!title && heading[1] === '#') { title = text; continue; }
+      if (!title && heading[1] === '#') {
+        title = text;
+        // shown inside the first slide box (Starlight's page title is hidden on lessons)
+        out.push(`<p class="deck-title">${attr(text)}</p>`, '');
+        out.push(`[← All lessons](${BASE}/) · [Slides](${BASE}/slides/${dirName}/index.html) · [Source on GitHub](https://github.com/${REPO}/tree/main/${dirName})`, '');
+        continue;
+      }
       // title slide: author, course… are layout, not sections: bold text, out of the table of contents
       if (slides.length === 1) { out.push(`**${heading[2].replace(/\*\*/g, '')}**`); continue; }
       lastHeading = text;
@@ -296,9 +330,18 @@ async function convertDeck(dirName, source, outDir, readme) {
   // becomes 2), so that the timeline draws a tree without gaps
   slides.forEach((sl, k) => { sl.level = k === 0 ? 1 : Math.min(sl.level ?? level, level + 1); level = sl.level; });
 
-  // insert the bars from the last slide, so earlier indexes stay valid
+  // Each slide becomes a box (<div class="slide-page">, scroll-snapped by the site's CSS)
+  // starting with its bar; the `---` separators become the closing tags.
+  // Inserted from the last slide, so that earlier indexes stay valid.
+  const hasContentBefore = (k) => slides.slice(0, k).some((sl) => sl.content);
+  if (slides.some((sl) => sl.content)) out.push('', '</div>');
   for (let n = slides.length; n >= 1; n--) {
     const { outIdx, start, end, content } = slides[n - 1];
+    if (n > 1) {
+      if (out[outIdx - 1] !== '---') throw new Error(`${dirName}: slide ${n} does not start after a separator`);
+      // closes the previous box; an empty slide has no box of its own
+      out[outIdx - 1] = content && hasContentBefore(n - 1) ? '</div>' : '';
+    }
     // slide 1 is the title slide: its title is the deck title
     const slideTitle = (n === 1 && title) || slides[n - 1].title || slides[n - 1].text || 'Image';
     if (!content) continue; // empty slide (e.g. a commented-out one)
@@ -306,7 +349,7 @@ async function convertDeck(dirName, source, outDir, readme) {
       `<div class="slide-bar" id="slide-${n}" data-title="${attr(slideTitle)}" data-level="${slides[n - 1].level}" data-src="${dirName}/${readme}" data-line="${slides[n - 1].firstLine ?? start}"><span>Slide ${n}</span>` +
       `<a href="${BASE}/slides/${dirName}/index.html#${n}">view slide</a>` +
       `<a href="${blob}?plain=1#L${start}-L${Math.max(start, end)}" title="Lines ${start}–${end} of ${dirName}/${readme}: use the pencil icon on GitHub to edit">edit on GitHub ↗</a></div>`;
-    out.splice(outIdx, 0, '', bar, '');
+    out.splice(outIdx, 0, '', `<div class="slide-page">`, '', bar, '');
   }
 
   return { title: title ?? dirName, body: out.join('\n') };
@@ -351,8 +394,6 @@ export async function syncChapter(dirName) {
     `  label: ${JSON.stringify(label)}`,
     `editUrl: https://github.com/${REPO}/edit/main/${dirName}/${readme}`,
     '---',
-    '',
-    `[← All lessons](${BASE}/) · [Slides](${BASE}/slides/${dirName}/index.html) · [Source on GitHub](https://github.com/${REPO}/tree/main/${dirName})`,
     '',
     body,
   ].join('\n');
