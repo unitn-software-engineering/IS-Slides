@@ -278,6 +278,8 @@ $ git log --patch
 
     ​What is this **HEAD** and **master** thing?
 
+<!-- run: git -->
+
 ---
 
 ## *master* branch and *HEAD* pointer
@@ -325,6 +327,8 @@ Internally, it simply **moves the HEAD** (a pointer to the current commit) to po
 - `$ git switch main` revert back to latest state
 
 What if you do `git restore HEAD~ index.MD`?
+
+<!-- run: git -->
 
 ---
 
@@ -419,6 +423,8 @@ A fast-forward merge is not possible if the branches have diverged.
 `main^` is the first parent of main: c6
 `main^2` is the second parent of main: c5 (Some Feature)
 
+<!-- run: gitviz command="git commit; git checkout -b feature; git commit; git checkout main; git commit; git merge feature" -->
+
 ---
 
 ## Conflicts in 3-way merge `git mergetool`
@@ -453,6 +459,8 @@ https://www.perforce.com/products/helix-core-apps/merge-diff-tool-p4merge
 - merge `git merge newport` editor will open for commit message. just save.
 
 How can we create a merge conflict?
+
+<!-- run: git -->
 
 ---
 
@@ -604,6 +612,8 @@ d, drop = remove commit
 - then **rebase**, squashing the commit into one
 - `git log --graph --decorate --oneline --all`
 
+<!-- run: gitviz command="git checkout -b somefeature; git checkout main; git commit; git checkout somefeature; git commit; git commit; git commit" -->
+
 ---
 
 ## Reset - `git reset HEAD~2 <file>...`
@@ -634,6 +644,8 @@ The git revert command can be considered an 'undo' type command, however, it is 
 
 ![bg 35%](revertReset.png)
 
+<!-- run: gitviz command="git commit; git commit" -->
+
 ---
 
 ### Try revert:
@@ -659,6 +671,8 @@ git log --oneline
     3602d88 add new content to demo file
     299b15f initial commit
 ```
+
+<!-- run: git -->
 
 ---
 

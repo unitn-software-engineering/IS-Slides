@@ -11,9 +11,12 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
     "@astrojs/svelte": "^9.0.1",
+    "@isomorphic-git/lightning-fs": "^4.10.5",
     "@marp-team/marp-cli": "^4.5.1",
     "@stackblitz/sdk": "^1.11.1",
     "astro": "^7.3.8",
+    "buffer": "^6.0.3",
+    "isomorphic-git": "^1.44.19",
     "svelte": "^5.59.2"
   }
 }

@@ -6,13 +6,14 @@
   //   run="stackblitz"  whole project folder sent to StackBlitz
   //   run="openapi"     OpenAPI YAML rendered with Swagger UI
   //   run="local"       instructions to run it on your machine (e.g. MongoDB)
+  //   run="gitviz"      Learn Git Branching (https://learngitbranching.js.org, MIT)
   import { tick } from 'svelte';
   import sdk from '@stackblitz/sdk';
   import { browserSrcdoc, openapiSrcdoc } from './browser-runner.js';
   import { nodeProject, folderProject } from './stackblitz.js';
   import { localSteps } from './local-steps.js';
 
-  let { run, lang = 'javascript', code = '', files = '', title = 'IS-Slides example', path = '', open = '', start = '', env = '' } = $props();
+  let { run, lang = 'javascript', code = '', files = '', title = 'IS-Slides example', path = '', open = '', start = '', env = '', command = '' } = $props();
 
   const decode = (s) => (s ? new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))) : '');
   const original = decode(code);
@@ -31,6 +32,16 @@
   let srcdoc = $state('');
   let copied = $state(false);
   const local = run === 'local' ? localSteps(original, env) : null;
+  // Commands can't be preloaded via `?command=`: the hosted app rewrites its URL
+  // (spaces become "+") before reading it. Students paste the setup instead.
+  const GITVIZ = 'https://learngitbranching.js.org/?NODEMO';
+  let gitvizSrc = $state(run === 'gitviz' ? GITVIZ : '');
+  let setupCopied = $state(false);
+  async function copySetup() {
+    await navigator.clipboard.writeText(command);
+    setupCopied = true;
+    setTimeout(() => (setupCopied = false), 1500);
+  }
 
   async function copySteps() {
     await navigator.clipboard.writeText(local.script);
@@ -79,7 +90,21 @@
 <svelte:window onmessage={onMessage} />
 
 <div class="rb not-content">
-  {#if local}
+  {#if run === 'gitviz'}
+    <div class="bar">
+      <strong>Try it in Learn Git Branching</strong>
+      <button onclick={() => (gitvizSrc = `${GITVIZ}&t=${Date.now()}`)}>↺ Reset</button>
+      <span class="hint">type git commands in the visualizer · <code>undo</code> and <code>reset</code> also work</span>
+    </div>
+    {#if command}
+      <p class="note">
+        To start from the situation in the slide, paste these commands in the visualizer:
+        <code>{command}</code>
+        <button onclick={copySetup}>{setupCopied ? 'Copied ✓' : 'Copy'}</button>
+      </p>
+    {/if}
+    <iframe class="gitviz" src={gitvizSrc} title="Learn Git Branching" loading="lazy"></iframe>
+  {:else if local}
     <div class="bar">
       <strong>Run it on your machine</strong>
       <button onclick={copySteps}>{copied ? 'Copied ✓' : 'Copy commands'}</button>
@@ -186,6 +211,7 @@
   .console .muted { color: var(--sl-color-gray-3); }
   .embed { margin-top: 0.5rem; }
   .note { margin: 0.5rem 0 0; color: var(--sl-color-gray-2); }
+  .gitviz { display: block; width: 100%; height: 560px; margin-top: 0.5rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.3rem; background: #fff; }
   /* the SDK replaces the target div with its iframe, copying its classes */
   .embed :global(iframe) { display: block; width: 100%; height: 520px; border: 0; border-radius: 0.3rem; }
 </style>

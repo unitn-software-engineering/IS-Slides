@@ -82,8 +82,10 @@ Blocchi di codice eseguibili: un commento subito prima del blocco, invisibile ne
 - `<!-- run: browser file=09-Frontend/Fetch/fetch.html -->` — file HTML del repo nell'iframe, con i `<script src>` locali incorporati (senza blocco di codice);
 - `<!-- run: openapi -->` — YAML OpenAPI renderizzato con Swagger UI; ai frammenti viene aggiunta un'intestazione minima;
 - `<!-- run: local env=DB_URL -->` — nessuna esecuzione: comandi da copiare per eseguirlo in locale (es. MongoDB, che dal browser non è raggiungibile); `env=` aggiunge il file `.env`.
+- `<!-- run: git -->` — terminale Git nel browser (isomorphic-git, repository in IndexedDB, uno per terminale); prima di un blocco di codice, le sue righe di comando diventano "Run these commands". Non disponibili: rebase, clone, pull, push, fetch, remote;
+- `<!-- run: gitviz command="git commit; git checkout -b feature" -->` — Learn Git Branching in un iframe; `command` è mostrato da incollare nel visualizzatore (il sito ospitato non accetta comandi precaricati via URL).
 
-Gli embed StackBlitz (`node`, `stackblitz`) funzionano solo in browser Chromium e solo se la pagina è cross-origin isolated: `astro dev`/`astro preview` inviano `COOP: same-origin` e `COEP: credentialless` (plugin in `astro.config.mjs`). GitHub Pages non permette header personalizzati.
+Gli embed StackBlitz (`node`, `stackblitz`) funzionano solo in browser Chromium e solo se la pagina è cross-origin isolated: `astro dev` invia `COOP: same-origin` e `COEP: credentialless` solo sulle pagine con StackBlitz (lista in `site/src/generated/isolated-pages.json`, plugin in `astro.config.mjs`), perché sulle altre bloccherebbe iframe come Learn Git Branching. GitHub Pages non permette header personalizzati.
 
 Marcare solo blocchi autosufficienti (nessuna variabile definita in altre slide). Nel browser non esistono `fs`, `process.nextTick`, `setImmediate`: per quelli usare `node`.
 

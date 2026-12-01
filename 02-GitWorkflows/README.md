@@ -62,6 +62,8 @@ The core idea behind the Feature Branch Workflow is that all feature development
 
 ![w:600](featureBranch.png)
 
+<!-- run: gitviz command="git commit; git checkout -b feature; git commit; git commit; git checkout main; git merge feature" -->
+
 ---
 
 ## Gitflow Workflow
@@ -85,6 +87,8 @@ Features should never interact directly with master.
 Once develop has acquired enough features for a release (or a predetermined release date is approaching), you fork a release branch off of develop​. ​Creating this branch starts the next release cycle, so no new features can be added after this point—only bug fixes, documentation generation, and other release-oriented tasks should go in this branch​. ​Once it's ready to ship, the release branch gets merged into master and tagged with a version number. In addition, it should be merged back into develop, which may have progressed since the release was initiated.
 
 Maintenance or “hotfix” branches are used to quickly patch production releases.
+
+<!-- run: gitviz command="git checkout -b develop; git checkout -b feature; git commit; git commit; git checkout develop; git merge feature; git checkout -b release; git commit; git checkout main; git merge release; git tag v1.0; git checkout develop; git merge release" -->
 
 ---
 

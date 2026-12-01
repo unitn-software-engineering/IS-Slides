@@ -2,7 +2,11 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import svelte from '@astrojs/svelte';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { BASE, REPO, SITE } from './site.config.mjs';
+
+const ISOLATED_PAGES = fileURLToPath(new URL('./src/generated/isolated-pages.json', import.meta.url));
 
 // `credentialless` (not `require-corp`) keeps CDN scripts and images loading
 const ISOLATION_HEADERS = {
@@ -23,16 +27,24 @@ function deckWatcher() {
   };
 }
 
-/** Adds ISOLATION_HEADERS to every response of `astro dev` and `astro preview`. */
+/**
+ * Adds ISOLATION_HEADERS in `astro dev` (`astro preview` has its own server), only to the pages
+ * with StackBlitz embeds (listed by the sync script): on the other pages they
+ * would block cross-origin iframes such as Learn Git Branching.
+ */
 function isolationHeaders() {
-  const middleware = (_req, res, next) => {
-    for (const [k, v] of Object.entries(ISOLATION_HEADERS)) res.setHeader(k, v);
+  const middleware = (req, res, next) => {
+    let slugs = [];
+    try { slugs = JSON.parse(readFileSync(ISOLATED_PAGES, 'utf8')); } catch { /* not synced yet */ }
+    const url = req.url ?? '';
+    if (slugs.some((s) => url.startsWith(`${BASE}/${s}/`))) {
+      for (const [k, v] of Object.entries(ISOLATION_HEADERS)) res.setHeader(k, v);
+    }
     next();
   };
   return {
     name: 'isolation-headers',
     configureServer: (server) => { server.middlewares.use(middleware); },
-    configurePreviewServer: (server) => { server.middlewares.use(middleware); },
   };
 }
 

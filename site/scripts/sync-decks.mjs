@@ -5,6 +5,7 @@
 //   src/content/docs/<nn-name>.md         reading page (one file per chapter: a flat sidebar)
 //   src/content/docs/<nn-name>/           its images
 //   public/slides/<NN-Name>/index.html    Marp HTML export (+ images)
+//   src/generated/isolated-pages.json     pages that need cross-origin isolation (StackBlitz)
 //
 // Code blocks become interactive when preceded by a marker comment,
 // invisible to Marp:
@@ -14,6 +15,10 @@
 //        options: open=file.js  start="jest someModule" (command run on load)
 //   <!-- run: browser file=09-Frontend/Fetch/fetch.html --> a repo HTML file in the iframe (no code block)
 //   <!-- run: openapi -->                    YAML rendered with Swagger UI (fragments get a minimal header)
+//   <!-- run: local env=DB_URL -->           commands to run it on your machine (e.g. MongoDB)
+//   <!-- run: git -->                         Git terminal (isomorphic-git); before a code block,
+//                                            its command lines become "Run these commands"
+//   <!-- run: gitviz command="git commit; git branch x" --> Learn Git Branching visualizer
 
 import { execFile } from 'node:child_process';
 import { watch } from 'node:fs';
@@ -29,6 +34,7 @@ const ROOT = path.resolve(SITE_DIR, '..');
 const OUT_DOCS = path.join(SITE_DIR, 'src/content/docs');
 const OUT_SLIDES = path.join(SITE_DIR, 'public/slides');
 const MARP = path.join(SITE_DIR, 'node_modules/.bin/marp');
+export const ISOLATED_PAGES = path.join(SITE_DIR, 'src/generated/isolated-pages.json');
 
 const IMAGE_EXT = /\.(png|jpe?g|gif|svg|webp)$/i;
 const SKIP_DIRS = new Set(['node_modules', '.git', 'tmp', 'dist', 'coverage']);
@@ -117,6 +123,10 @@ async function convertDeck(dirName, source, outDir) {
   let fence = null;          // { char, len, lang, start, run }
   let inComment = false;
   let pendingRun = null;
+  let gitTerminals = 0;
+  const slug = dirName.toLowerCase();
+  // each Git terminal keeps its own repository in the browser (IndexedDB), named by this id
+  const gitTerminal = (extra = {}) => runnableDiv({ run: 'git', id: `${slug}-${++gitTerminals}`, title: `${num} · ${lastHeading}`, ...extra });
   const copied = new Map();
 
   const rewriteImages = async (line) => {
@@ -152,7 +162,10 @@ async function convertDeck(dirName, source, outDir) {
       if (fence.run) {
         const { type, opts } = fence.run;
         const code = fence.code.join('\n');
-        const attrs = { run: type, lang: fence.lang, code: b64(code), title: `${num} · ${lastHeading}`, env: opts.env };
+        const attrs = type === 'git'
+          ? null
+          : { run: type, lang: fence.lang, code: b64(code), title: `${num} · ${lastHeading}`, env: opts.env };
+        if (!attrs) { out.push('', gitTerminal({ code: b64(code) })); fence = null; continue; }
         if (opts.files) {
           const extra = {};
           for (const f of opts.files.split(',')) extra[path.basename(f)] = await fs.readFile(path.join(ROOT, f), 'utf8');
@@ -170,7 +183,10 @@ async function convertDeck(dirName, source, outDir) {
     const marker = line.match(/^\s*<!--\s*run:\s*(.*?)\s*-->\s*$/);
     if (marker) {
       const m = parseMarker(marker[1]);
-      if (m.type === 'stackblitz') {
+      if (m.type === 'gitviz') {
+        // Learn Git Branching, with optional commands to set up the graph
+        out.push('', runnableDiv({ run: 'gitviz', title: `${num} · ${lastHeading}`, command: m.opts.command }), '');
+      } else if (m.type === 'stackblitz') {
         if (!m.opts.path) { warn(`${dirName}: stackblitz marker without path=`); continue; }
         const files = await projectFiles(m.opts.path);
         out.push('', runnableDiv({
@@ -198,7 +214,12 @@ async function convertDeck(dirName, source, outDir) {
       out.push(line);
       continue;
     }
-    if (pendingRun && line.trim()) { warn(`${dirName}: run marker not followed by a code block`); pendingRun = null; }
+    if (pendingRun && line.trim()) {
+      // a Git terminal can stand alone; other runners need a code block
+      if (pendingRun.type === 'git') out.push('', gitTerminal(), '');
+      else warn(`${dirName}: run marker not followed by a code block`);
+      pendingRun = null;
+    }
 
     if (line.includes('<!--') && !line.slice(line.indexOf('<!--')).includes('-->')) {
       inComment = true; out.push(line); continue;
@@ -299,6 +320,16 @@ async function writeIndex() {
     '',
   ].join('\n');
   await fs.writeFile(path.join(OUT_DOCS, 'index.md'), index);
+
+  // pages embedding StackBlitz need cross-origin isolation headers (see astro.config.mjs);
+  // the others must not get them, or cross-origin iframes such as Learn Git Branching are blocked
+  const isolated = [];
+  for (const c of chapters) {
+    const page = await fs.readFile(path.join(OUT_DOCS, `${c.slug}.md`), 'utf8');
+    if (/data-run="(node|stackblitz)"/.test(page)) isolated.push(c.slug);
+  }
+  await fs.mkdir(path.dirname(ISOLATED_PAGES), { recursive: true });
+  await fs.writeFile(ISOLATED_PAGES, JSON.stringify(isolated, null, 2) + '\n');
 }
 
 export async function syncAll() {
