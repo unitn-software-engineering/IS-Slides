@@ -58,7 +58,7 @@ npm run build    # static site in site/dist
 
 The site is generated from the decks, so there is nothing to edit in `site/src/content/`. The script `site/scripts/sync-decks.mjs` converts every `NN-Name/README.md` into a page and exports its slides. `npm run dev` regenerates a chapter whenever a file in its folder changes.
 
-Each slide in the site has a small bar with its number, a link to the same slide in the HTML deck, and an **edit on GitHub** link that opens the slide's lines in the `.md` file; GitHub's pencil icon edits it. The "Edit page" link at the bottom opens the GitHub editor on the chapter's `README.md`.
+Each slide in the site has a small bar with its number, a link to the same slide in the HTML deck, and an **edit on GitHub** link that opens the slide's lines in the `.md` file; GitHub's pencil icon edits it. The "Edit page" link at the bottom opens the GitHub editor on the chapter's `README.md`. With `npm run dev`, each slide also has an **open in VS Code** link (`vscode://file/…:line`) that opens the local `.md` file at that slide.
 
 On every push to `main`, the workflow [`.github/workflows/site.yml`](.github/workflows/site.yml) builds the site and publishes it to GitHub Pages (*Settings → Pages → Source: GitHub Actions*).
 

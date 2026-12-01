@@ -4,13 +4,9 @@
 // pointer that follows the slide in view. Other pages keep Starlight's TOC.
 import Default from '@astrojs/starlight/components/TableOfContents.astro';
 
-const body = Astro.locals.starlightRoute.entry.body ?? '';
-const unescape = (t: string) =>
-  t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
-// level: 1 = `#` heading in the deck, 2 = `##`, 3 = deeper (as indentation in a table of contents)
-const slides = [...body.matchAll(/<div class="slide-bar" id="slide-(\d+)" data-title="([^"]*)" data-level="(\d)"/g)].map(
-  ([, n, title, level]) => ({ n, title: unescape(title), level: Number(level) }),
-);
+import { readSlides } from './slides';
+
+const slides = readSlides(Astro.locals.starlightRoute.entry.body);
 ---
 
 {

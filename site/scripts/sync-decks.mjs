@@ -179,6 +179,7 @@ async function convertDeck(dirName, source, outDir, readme) {
     if (!fence && !inComment && line.trim() && !/^-{3,}\s*$/.test(line) && !/^\s*<!--.*-->\s*$/.test(line)) {
       const slide = slides[slides.length - 1];
       slide.content = true;
+      slide.firstLine ??= srcLine; // where the "open in VS Code" link lands
       // fallback title for the timeline: the first line of text of a slide without headings
       if (!slide.text && !/^\s*(#|`{3}|~{3}|<)/.test(line)) slide.text = plainText(line);
     }
@@ -194,13 +195,14 @@ async function convertDeck(dirName, source, outDir, readme) {
         const attrs = type === 'git'
           ? null
           : { run: type, lang: fence.lang, code: b64(code), title: `${num} · ${lastHeading}`, env: opts.env };
-        if (!attrs) { out.push('', gitTerminal({ code: b64(code) })); fence = null; continue; }
+        if (!attrs) { out.push('', gitTerminal({ code: b64(code) }), ''); fence = null; continue; }
         if (opts.files) {
           const extra = {};
           for (const f of opts.files.split(',')) extra[path.basename(f)] = await fs.readFile(path.join(ROOT, f), 'utf8');
           attrs.files = b64(JSON.stringify(extra));
         }
-        out.push('', runnableDiv(attrs));
+        // blank line after: an HTML block would otherwise swallow the next line (e.g. a `>` quote)
+        out.push('', runnableDiv(attrs), '');
       }
       fence = null;
       continue;
@@ -259,6 +261,8 @@ async function convertDeck(dirName, source, outDir, readme) {
     if (heading) {
       const text = cleanHeading(heading[2]);
       if (!title && heading[1] === '#') { title = text; continue; }
+      // title slide: author, course… are layout, not sections: bold text, out of the table of contents
+      if (slides.length === 1) { out.push(`**${heading[2].replace(/\*\*/g, '')}**`); continue; }
       lastHeading = text;
       const slide = slides[slides.length - 1];
       if (!slide.title) { slide.title = text; slide.level = Math.min(heading[1].length, 3); }
@@ -290,7 +294,7 @@ async function convertDeck(dirName, source, outDir, readme) {
     const slideTitle = (n === 1 && title) || slides[n - 1].title || slides[n - 1].text || 'Image';
     if (!content) continue; // empty slide (e.g. a commented-out one)
     const bar =
-      `<div class="slide-bar" id="slide-${n}" data-title="${attr(slideTitle)}" data-level="${slides[n - 1].level}"><span>Slide ${n}</span>` +
+      `<div class="slide-bar" id="slide-${n}" data-title="${attr(slideTitle)}" data-level="${slides[n - 1].level}" data-src="${dirName}/${readme}" data-line="${slides[n - 1].firstLine ?? start}"><span>Slide ${n}</span>` +
       `<a href="${BASE}/slides/${dirName}/index.html#${n}">view slide</a>` +
       `<a href="${blob}?plain=1#L${start}-L${Math.max(start, end)}" title="Lines ${start}–${end} of ${dirName}/${readme}: use the pencil icon on GitHub to edit">edit on GitHub ↗</a></div>`;
     out.splice(outIdx, 0, '', bar, '');

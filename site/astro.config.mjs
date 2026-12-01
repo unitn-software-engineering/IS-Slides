@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { BASE, REPO, SITE } from './site.config.mjs';
 
 const ISOLATED_PAGES = fileURLToPath(new URL('./src/generated/isolated-pages.json', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
 
 // `credentialless` (not `require-corp`) keeps CDN scripts and images loading
 const ISOLATION_HEADERS = {
@@ -52,6 +53,9 @@ export default defineConfig({
   site: SITE,
   base: BASE,
   vite: {
+    // `astro dev` only: absolute path of the repo, for the "open in VS Code" links
+    // (src/components/MarkdownContent.astro); empty in builds, nothing local is published
+    define: { __REPO_ROOT__: JSON.stringify(process.argv.includes('dev') ? REPO_ROOT : '') },
     // prebundle at startup: discovered lazily, the dev server answers 504 "Outdated Optimize Dep"
     optimizeDeps: { include: ['@stackblitz/sdk'] },
     // cross-origin isolation, required by embedded StackBlitz (WebContainers) projects
@@ -62,6 +66,8 @@ export default defineConfig({
       title: 'IS · Software Engineering Lab',
       customCss: ['./src/styles/custom.css'],
       routeMiddleware: './src/routeData.ts',
+      // deck headings are shifted down one level (`#` → h2): show them all, down to `#####`
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 6 },
       social: [{ icon: 'github', label: 'GitHub', href: `https://github.com/${REPO}` }],
       components: {
         MarkdownContent: './src/components/MarkdownContent.astro',
