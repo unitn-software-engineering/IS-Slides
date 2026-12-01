@@ -1,6 +1,7 @@
 {
   "name": "is-slides-site",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-decks.mjs",
