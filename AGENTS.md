@@ -76,6 +76,8 @@ npx marp --no-stdin --allow-local-files README.md --images png -o /tmp/slides/s.
 Mini-sito Astro + Starlight + Svelte generato dai deck: `cd site && npm run dev` (o `npm run build`).
 `scripts/sync-decks.mjs` converte ogni `NN-Nome/README.md` in `src/content/docs/` ed esporta le slide HTML in `public/slides/` (entrambi generati, non versionati). Deploy su GitHub Pages con `.github/workflows/site.yml`.
 
+Ogni slide diventa un riquadro alto quanto lo schermo (modalità presentazione: scroll-snap, rotella e frecce passano alla slide successiva); il primo `#` del deck diventa il titolo dentro la prima slide, con i link a lezioni, slide e sorgente. Le dimensioni Marp delle immagini (`w:`, `h:`, `width:`, `height:`, `bg N%`) valgono anche sul sito, in proporzione alla larghezza della slide (N/1140): usarle invece di HTML o CSS per ridimensionare.
+
 Blocchi di codice eseguibili: un commento subito prima del blocco, invisibile nelle slide (finisce nelle note del relatore):
 - `<!-- run: browser -->` — JS o HTML eseguito nella pagina, in un iframe sandbox;
 - `<!-- run: node files=05-Javascript/file.txt -->` — file singolo su StackBlitz (Node nel browser), dipendenze rilevate da `require`/`import`;
