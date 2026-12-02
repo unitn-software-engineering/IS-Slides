@@ -59,6 +59,10 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
       document.dispatchEvent(new CustomEvent('slidechange', {
         detail: { n: li.dataset.slide, title: li.querySelector('a')?.getAttribute('title') ?? '' },
       }));
+      // the URL points to the slide in view (no anchor on the first one); replaceState
+      // adds no history entries. Not on the first call: the browser may not have
+      // scrolled to the page's #slide-N yet, and the anchor would be lost.
+      if (ready) history.replaceState(history.state, '', idx === 0 ? location.pathname + location.search : `#slide-${li.dataset.slide}`);
       const dot = li.querySelector<HTMLElement>('.dot')!;
       pointer.textContent = li.dataset.slide ?? '';
       pointer.style.transform = `translateY(${li.offsetTop + dot.offsetTop + dot.offsetHeight / 2}px) translateY(-50%)`;
@@ -80,7 +84,9 @@ const slides = readSlides(Astro.locals.starlightRoute.entry.body);
     };
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', () => { current = -1; schedule(); });
+    let ready = false;
     update();
+    ready = true;
   }
 </script>
 

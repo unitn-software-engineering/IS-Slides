@@ -7,22 +7,33 @@ import SlideRail from './SlideRail.astro';
 <SlideRail />
 
 <script>
-  // Presentation mode: the wheel and the keys ← / → (PageUp / PageDown) move from
-  // slide to slide. Slides taller than the screen scroll normally up to their edge;
-  // scrollable elements inside a slide (code, terminals, iframes) keep the wheel.
+  // Presentation mode, on the keyboard: ← / → (PageUp / PageDown) move from slide
+  // to slide. The wheel and the trackpad scroll natively (no lag), and CSS scroll
+  // snap (src/styles/custom.css) settles near the start of a slide.
   const pages = [...document.querySelectorAll<HTMLElement>('.slide-page')];
   if (pages.length) {
     const top = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-    const go = (box: HTMLElement) => box.scrollIntoView({ behavior: smooth() });
-    // the next / previous slide whose start is below / above the top of the screen
+    // the slide being scrolled to: while the animation runs, a new key press moves
+    // on from there, so pressing faster goes faster
+    let dest: HTMLElement | null = null;
+    let destTimer = 0;
+    const go = (box: HTMLElement) => {
+      dest = box;
+      clearTimeout(destTimer);
+      destTimer = window.setTimeout(() => (dest = null), 1200); // browsers without `scrollend`
+      box.scrollIntoView({ behavior: smooth() });
+    };
+    addEventListener('scrollend', () => { dest = null; clearTimeout(destTimer); });
+    // the next / previous slide: after the one being scrolled to, or else the one
+    // whose start is below / above the top of the screen
     const target = (dir: number) => {
+      if (dest) return pages[pages.indexOf(dest) + dir];
       const t = top();
       return dir > 0
         ? pages.find((p) => p.getBoundingClientRect().top > t + 4)
         : [...pages].reverse().find((p) => p.getBoundingClientRect().top < t - 4);
     };
-    const inside = () => pages.find((p) => { const r = p.getBoundingClientRect(); return r.top <= top() + 4 && r.bottom > top() + 4; });
 
     addEventListener('keydown', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -36,43 +47,15 @@ import SlideRail from './SlideRail.astro';
       go(box);
     });
 
-    const scrollsInside = (el: Element | null, dir: number) => {
-      for (; el && el !== document.body; el = el.parentElement) {
-        if (el.matches('iframe')) return true;
-        const s = getComputedStyle(el);
-        if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
-          if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-        }
-      }
-      return false;
-    };
-    let lockUntil = 0;
-    let nativeUntil = 0; // a gesture still scrolling inside a tall slide
-    addEventListener('wheel', (e) => {
+    // The wheel over the right column (slide timeline) scrolls only the column: when
+    // it can't scroll (any further), the page must not move. The listener is on the
+    // column only, so scrolling the slides is never delayed by a script.
+    const side = document.querySelector<HTMLElement>('.right-sidebar');
+    side?.addEventListener('wheel', (e) => {
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || e.deltaY === 0) return;
       const dir = Math.sign(e.deltaY);
-      if (scrollsInside(e.target as Element, dir)) return;
-      // a slide taller than the screen: scroll normally until its edge is visible
-      const box = inside();
-      if (box) {
-        const r = box.getBoundingClientRect();
-        if ((dir > 0 && r.bottom > innerHeight + 2) || (dir < 0 && r.top < top() - 4)) {
-          nativeUntil = performance.now() + 350;
-          return;
-        }
-      }
-      // the same gesture reached the slide's edge: stop there, the next gesture moves on
-      if (performance.now() < nativeUntil) {
-        e.preventDefault();
-        nativeUntil = performance.now() + 350;
-        return;
-      }
-      const next = target(dir);
-      if (!next) return; // before the first slide or after the last: the title and the footer
-      e.preventDefault();
-      if (performance.now() < lockUntil) return; // absorb trackpad inertia
-      lockUntil = performance.now() + 700;
-      go(next);
+      const canScroll = dir > 0 ? side.scrollTop + side.clientHeight < side.scrollHeight - 1 : side.scrollTop > 0;
+      if (!canScroll) e.preventDefault();
     }, { passive: false });
   }
 </script>
