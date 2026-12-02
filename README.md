@@ -78,7 +78,7 @@ A comment just before a code block makes it interactive in the site. Marp doesn'
 | `<!-- run: gitviz command="git commit; git checkout -b feature" -->` | embeds [Learn Git Branching](https://learngitbranching.js.org) |
 
 Limitations:
-- **StackBlitz embeds:** they run only in Chromium-based browsers (Chrome, Edge, Brave). The page also needs cross-origin isolation headers. `npm run dev` sends them on the pages that need them, but GitHub Pages can't set custom headers.
+- **StackBlitz embeds:** they run only in Chromium-based browsers (Chrome, Edge, Brave). The page also needs cross-origin isolation headers. `npm run dev` sends them on the pages that need them. GitHub Pages can't set custom headers, so there a service worker (`site/public/coi-sw.js`) adds them, and the first visit to such a page reloads it once. Where the page can't be isolated (e.g. Safari), "Run here" opens the project on StackBlitz in a new tab.
 - **Git terminal:** it doesn't support `rebase` or any command that talks to a remote (`clone`, `pull`, `push`, `fetch`).
 - **Learn Git Branching:** commands can't be pre-loaded, so the visualiser shows the starting commands for students to paste in.
 

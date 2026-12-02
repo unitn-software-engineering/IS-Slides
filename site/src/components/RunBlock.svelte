@@ -81,6 +81,12 @@
   async function stackblitz() {
     const { project, openFile } =
       run === 'stackblitz' ? folderProject(extraFiles, title, open, start) : nodeProject(source, extraFiles, title);
+    // embedded WebContainers need a cross-origin isolated page (headers from
+    // astro.config.mjs or public/coi-sw.js); elsewhere (e.g. Safari) open a new tab
+    if (!window.crossOriginIsolated) {
+      sdk.openProject(project, { openFile, startScript: 'start', newWindow: true });
+      return;
+    }
     embedded = true;
     await tick();
     await sdk.embedProject(embedTarget, project, { openFile, startScript: 'start', height: 520, terminalHeight: 45, crossOriginIsolated: true });

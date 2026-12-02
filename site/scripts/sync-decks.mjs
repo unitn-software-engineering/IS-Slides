@@ -374,6 +374,24 @@ async function listChapters() {
     .sort();
 }
 
+/**
+ * Inline <head> script for the pages with StackBlitz embeds. Where the server
+ * sends no isolation headers (GitHub Pages), it registers public/coi-sw.js,
+ * scoped to this page only, and reloads once so the page comes from it. Nothing
+ * happens in `astro dev`, which sends the headers itself.
+ */
+function isolationScript(slug) {
+  return [
+    `if (!self.crossOriginIsolated && self.isSecureContext && 'serviceWorker' in navigator) {`,
+    `  const key = 'coi-reload:' + location.pathname;`,
+    `  navigator.serviceWorker.register('${BASE}/coi-sw.js', { scope: '${BASE}/${slug}/' }).then(() => navigator.serviceWorker.ready).then(() => {`,
+    // already served by the worker but still not isolated: the browser lacks support, don't loop
+    `    if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); location.reload(); }`,
+    `  }).catch(() => {});`,
+    `}`,
+  ].join('\n');
+}
+
 /** Converts one deck: reading page, its images, HTML slides. */
 export async function syncChapter(dirName) {
   const readme = (await fs.readdir(path.join(ROOT, dirName))).find((f) => /^readme\.md$/i.test(f));
@@ -386,6 +404,7 @@ export async function syncChapter(dirName) {
   const { title, body } = await convertDeck(dirName, source, outDir, readme);
   const num = Number(dirName.slice(0, 2));
   const label = `${dirName.slice(0, 2)} · ${dirName.slice(3).replace(/([a-z])(?=[A-Z][a-z])/g, '$1 ').replace('Git Hub', 'GitHub')}`;
+  const isolated = /data-run="(node|stackblitz)"/.test(body);
   const page = [
     '---',
     `title: ${JSON.stringify(title)}`,
@@ -393,6 +412,7 @@ export async function syncChapter(dirName) {
     `  order: ${num}`,
     `  label: ${JSON.stringify(label)}`,
     `editUrl: https://github.com/${REPO}/edit/main/${dirName}/${readme}`,
+    ...(isolated ? ['head:', '  - tag: script', `    content: ${JSON.stringify(isolationScript(slug))}`] : []),
     '---',
     '',
     body,
