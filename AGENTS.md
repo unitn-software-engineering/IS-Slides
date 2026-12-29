@@ -73,8 +73,8 @@ npx marp --no-stdin --allow-local-files README.md --images png -o /tmp/slides/s.
 
 ## Sito (`site/`)
 
-Mini-sito Astro + Starlight + Svelte generato dai deck: `cd site && npm run dev` (o `npm run build`).
-`scripts/sync-decks.mjs` converte ogni `NN-Nome/README.md` in `src/content/docs/` ed esporta le slide HTML in `public/slides/` (entrambi generati, non versionati). Deploy su GitHub Pages con `.github/workflows/site.yml`.
+Mini-sito Astro + Starlight + Svelte generato dai deck con [open-codelab](https://github.com/marcorobol/open-codelab), il motore comune dei siti dei corsi: `cd site && npm run dev` (o `npm run build`). Le opzioni di questo corso sono in `site/open-codelab.config.mjs`; per cambiare il funzionamento del sito, lavorare in open-codelab e poi aggiornare la versione usata da `site/package.json`.
+open-codelab converte ogni `NN-Nome/README.md` in `src/content/docs/` ed esporta le slide HTML in `public/slides/` (entrambi generati, non versionati). Deploy su GitHub Pages con `.github/workflows/site.yml`.
 
 Ogni slide diventa un riquadro alto quanto lo schermo (modalità presentazione: le frecce passano alla slide successiva; rotella e trackpad scorrono liberi, senza script né scroll-snap (che riporterebbe indietro i piccoli scatti della rotella); l'URL segue la slide corrente, `#slide-N`); il primo `#` del deck diventa il titolo dentro la prima slide, con i link a lezioni, slide e sorgente. Le dimensioni Marp delle immagini (`w:`, `h:`, `width:`, `height:`, `bg N%`) valgono anche sul sito, in proporzione alla larghezza della slide (N/1140): usarle invece di HTML o CSS per ridimensionare.
 
@@ -84,11 +84,11 @@ Blocchi di codice eseguibili: un commento subito prima del blocco, invisibile ne
 - `<!-- run: stackblitz path=06-Express/myproject -->` — cartella intera su StackBlitz (senza blocco di codice); `start="jest someModule"` sostituisce lo script di avvio; senza `package.json` diventa un sito statico;
 - `<!-- run: browser file=09-Frontend/Fetch/fetch.html -->` — file HTML del repo nell'iframe, con i `<script src>` locali incorporati (senza blocco di codice);
 - `<!-- run: openapi -->` — YAML OpenAPI renderizzato con Swagger UI; ai frammenti viene aggiunta un'intestazione minima;
-- `<!-- run: local env=DB_URL -->` — nessuna esecuzione: comandi da copiare per eseguirlo in locale (es. MongoDB, che dal browser non è raggiungibile); `env=` aggiunge il file `.env`.
+- `<!-- run: local env=DB_URL -->` — nessuna esecuzione: comandi da copiare per eseguirlo in locale (es. MongoDB, che dal browser non è raggiungibile); `env=` aggiunge il file `.env`, `note="…"` una nota sotto i comandi.
 - `<!-- run: git -->` — terminale Git nel browser (isomorphic-git, repository in IndexedDB, uno per terminale); prima di un blocco di codice, le sue righe di comando diventano "Run these commands". Non disponibili: rebase, clone, pull, push, fetch, remote;
 - `<!-- run: gitviz command="git commit; git checkout -b feature" -->` — Learn Git Branching in un iframe; `command` è mostrato da incollare nel visualizzatore (il sito ospitato non accetta comandi precaricati via URL).
 
-Gli embed StackBlitz (`node`, `stackblitz`) funzionano solo in browser Chromium e solo se la pagina è cross-origin isolated: `astro dev` invia `COOP: same-origin` e `COEP: credentialless` solo sulle pagine con StackBlitz (lista in `site/src/generated/isolated-pages.json`, plugin in `astro.config.mjs`), perché sulle altre bloccherebbe iframe come Learn Git Branching. GitHub Pages non permette header personalizzati: lì li aggiunge il service worker `site/public/coi-sw.js`, registrato solo da quelle pagine (con la pagina come scope) da uno script nel `head:` del front matter generato da `sync-decks.mjs`; la prima visita ricarica la pagina una volta. Dove la pagina non è isolata (es. Safari), "Run here" apre il progetto su StackBlitz in una nuova scheda.
+Gli embed StackBlitz (`node`, `stackblitz`) funzionano solo in browser Chromium e solo se la pagina è cross-origin isolated: `astro dev` invia `COOP: same-origin` e `COEP: credentialless` solo sulle pagine con StackBlitz (lista in `src/generated/isolated-pages.json`), perché sulle altre bloccherebbe iframe come Learn Git Branching. GitHub Pages non permette header personalizzati: lì li aggiunge il service worker `coi-sw.js` (generato in `public/`), registrato solo da quelle pagine (con la pagina come scope) da uno script nel `head:` del front matter generato da open-codelab; la prima visita ricarica la pagina una volta. Dove la pagina non è isolata (es. Safari), "Run here" apre il progetto su StackBlitz in una nuova scheda.
 
 Marcare solo blocchi autosufficienti (nessuna variabile definita in altre slide). Nel browser non esistono `fs`, `process.nextTick`, `setImmediate`: per quelli usare `node`.
 

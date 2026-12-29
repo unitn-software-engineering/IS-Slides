@@ -121,7 +121,7 @@ A distributed, **document-oriented** database that stores data in JSON-like docu
 ---
 
 ## Access with **Node.js Drivers** `npm install mongodb`
-<!-- run: local -->
+<!-- run: local note="Connects to a local MongoDB: to use a remote one (e.g. MongoDB Atlas), replace the connection string." -->
 ```javascript
 const { MongoClient } = require("mongodb");
 const uri = "mongodb://localhost:27017/";

@@ -56,7 +56,7 @@ npm run dev      # http://localhost:4321/IS-Slides/
 npm run build    # static site in site/dist
 ```
 
-The site is generated from the decks, so there is nothing to edit in `site/src/content/`. The script `site/scripts/sync-decks.mjs` converts every `NN-Name/README.md` into a page and exports its slides. `npm run dev` regenerates a chapter whenever a file in its folder changes.
+The site is built with [open-codelab](https://github.com/marcorobol/open-codelab), the engine shared by the course sites, and configured in `site/open-codelab.config.mjs`: it converts every `NN-Name/README.md` into a page and exports its slides. `npm run dev` regenerates a chapter whenever a file in its folder changes.
 
 Lessons read like a presentation: each slide is a box at least one screen tall, the ← / → keys move from one slide to the next, and the wheel and the trackpad scroll the page freely. The URL follows the slide in view (`#slide-N`), so a copied link opens that slide. Each slide in the site has a small bar with its number, a link to the same slide in the HTML deck, and an **edit on GitHub** link that opens the slide's lines in the `.md` file; GitHub's pencil icon edits it. The "Edit page" link at the bottom opens the GitHub editor on the chapter's `README.md`. With `npm run dev`, each slide also has an **open in VS Code** link (`vscode://file/…:line`) that opens the local `.md` file at that slide.
 
@@ -73,7 +73,7 @@ A comment just before a code block makes it interactive in the site. Marp doesn'
 | `<!-- run: openapi -->` | renders an OpenAPI YAML with Swagger UI |
 | `<!-- run: node -->` | runs the block with Node.js on StackBlitz; dependencies are detected from `require`/`import` |
 | `<!-- run: stackblitz path=06-Express/myproject -->` | opens a whole project folder on StackBlitz (`start="…"` overrides the start script) |
-| `<!-- run: local env=DB_URL -->` | shows the commands to run it on your machine (e.g. MongoDB) |
+| `<!-- run: local env=DB_URL -->` | shows the commands to run it on your machine (e.g. MongoDB); `note="…"` adds a note |
 | `<!-- run: git -->` | Git terminal in the browser (isomorphic-git); before a code block, adds "Run these commands" |
 | `<!-- run: gitviz command="git commit; git checkout -b feature" -->` | embeds [Learn Git Branching](https://learngitbranching.js.org) |
 
